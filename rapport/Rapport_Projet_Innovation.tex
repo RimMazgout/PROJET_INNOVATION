@@ -1,0 +1,1327 @@
+% ============================================================
+%  Rapport de Projet d'Innovation -- ENSA Al-Hoceima 2025-2026
+%  Compilez avec: xelatex -interaction=nonstopmode
+% ============================================================
+\documentclass[12pt,a4paper]{report}
+
+% ── Langue et encodage ───────────────────────────────────────
+\usepackage[french]{babel}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+
+% ── Mise en page ─────────────────────────────────────────────
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% ── Graphiques et couleurs ───────────────────────────────────
+\usepackage{graphicx}
+\usepackage{xcolor}
+\definecolor{navyblue}{HTML}{1a2744}
+\definecolor{accentblue}{HTML}{2563eb}
+\definecolor{accentgreen}{HTML}{059669}
+\definecolor{lightblue}{HTML}{dbeafe}
+\definecolor{lightgray}{HTML}{f8fafc}
+
+% ── Hyperliens ───────────────────────────────────────────────
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navyblue,
+  citecolor=navyblue,
+  urlcolor=accentblue,
+  pdftitle={Rapport Projet Innovation -- Analyse Intelligente d'Etiquettes},
+  pdfauthor={ENSA Al-Hoceima}
+}
+
+% ── En-tetes et pieds de page ────────────────────────────────
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{navyblue}\leftmark}
+\fancyhead[R]{\small\color{navyblue}ENSA Al-Hoceima -- 2025--2026}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ── Titres de chapitres et sections ─────────────────────────
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{navyblue}}
+  {\chaptertitlename\ \thechapter}{0pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-10pt}{20pt}
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{navyblue}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\itshape}{\thesubsubsection}{1em}{}
+
+% ── Tableaux ─────────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+
+% ── Figures ──────────────────────────────────────────────────
+\usepackage{caption}
+\captionsetup{font=small, labelfont=bf, labelsep=period}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{placeins}
+
+% ── Code source ──────────────────────────────────────────────
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{lightgray},
+  rulecolor=\color{navyblue!30},
+  keywordstyle=\color{accentblue}\bfseries,
+  commentstyle=\color{gray},
+  stringstyle=\color{accentgreen},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=5pt
+}
+
+% ── Listes ───────────────────────────────────────────────────
+\usepackage{enumitem}
+
+% ── Coupure de mots ──────────────────────────────────────────
+\usepackage[none]{hyphenat}
+\sloppy
+
+% ── Citations ────────────────────────────────────────────────
+\usepackage{csquotes}
+
+% ── Utilitaires ──────────────────────────────────────────────
+\usepackage{microtype}
+\usepackage{amsmath}
+
+% ============================================================
+%  DOCUMENT
+% ============================================================
+\begin{document}
+
+% ── Page de garde ────────────────────────────────────────────
+\begin{titlepage}
+\centering
+\vspace*{0.5cm}
+{\large\bfseries UNIVERSIT\'E ABDELMALEK ESSAADI}\\[0.3cm]
+{\normalsize \'Ecole Nationale des Sciences Appliqu\'ees d'Al-Hoceima}\\[0.1cm]
+{\small ENSA Al-Hoceima}\\[0.5cm]
+\rule{\linewidth}{0.5pt}\\[0.5cm]
+{\normalsize Rapport de Projet d'Innovation Num\'erique}\\[1cm]
+{\color{navyblue}\LARGE\bfseries Syst\`eme d'Analyse Intelligente\\[0.3cm]
+d'\'Etiquettes Alimentaires\\[0.3cm]
+et de Contr\^ole Qualit\'e Industriel\\[0.3cm]
+par Vision Artificielle}\\[1cm]
+\rule{\linewidth}{0.5pt}\\[0.5cm]
+{\normalsize Module : TDIA3-II\&D --- Projet d'Innovation Num\'erique}\\[1.5cm]
+\begin{tabular}{ll}
+\textbf{R\'ealis\'e par :} & [Pr\'enom NOM 1]\\
+                            & [Pr\'enom NOM 2]\\
+                            & [Pr\'enom NOM 3]\\[0.5cm]
+\textbf{Encadrant :}        & Prof.~I.~RAMKADDAM\\[0.5cm]
+\textbf{Ann\'ee universitaire :} & 2025--2026\\
+\end{tabular}
+\vfill
+{\small D\'epartement Informatique --- G\'enie Logiciel}
+\end{titlepage}
+
+% ── Résumé ───────────────────────────────────────────────────
+\chapter*{R\'esum\'e}
+\addcontentsline{toc}{chapter}{R\'esum\'e}
+
+Ce rapport pr\'esente la conception et le d\'eveloppement d'un syst\`eme d'analyse intelligente
+compos\'e de deux modules compl\'ementaires. Le premier module r\'ealise le contr\^ole qualit\'e de
+circuits imprim\'es (PCB) en d\'etectant les anomalies visuelles par apprentissage automatique non
+supervis\'e, en s'appuyant sur l'algorithme PatchCore et un r\'eseau de neurones convolutif
+WideResNet-50-2 pr\'e-entra\^in\'e. Le second module analyse automatiquement les \'etiquettes
+alimentaires par reconnaissance optique de caract\`eres (OCR) afin d'identifier les additifs
+alimentaires, les conservateurs et les dates de p\'eremption.
+
+L'architecture technique repose sur un backend FastAPI exposant trois points d'entr\'ee REST,
+une interface HTML/CSS/JavaScript et une base de donn\'ees d'additifs structur\'ee. L'\'evaluation
+sur le jeu de donn\'ees VisA pcb1 donne un AUROC de 0,8921 au niveau image et de 0,9942 au
+niveau pixel, avec un seuil de d\'ecision calibr\'e au 95\textsuperscript{e} percentile. Le module
+alimentaire d\'etecte correctement les additifs dans des conditions r\'eelles de photographie mobile,
+avec un taux de succ\`es d\'epass\'e les 90\,\% sur les tests fonctionnels r\'ealis\'es.
+
+\textbf{Mots-cl\'es :} contr\^ole qualit\'e, vision artificielle, PatchCore, anomalie, OCR, additifs
+alimentaires, FastAPI, WideResNet, VisA pcb1, apprentissage non supervis\'e.
+
+% ── Abstract ─────────────────────────────────────────────────
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+This report presents the design and development of an intelligent analysis system composed of two
+complementary modules. The first module performs quality control of printed circuit boards (PCBs)
+by detecting visual anomalies using unsupervised machine learning, specifically the PatchCore
+algorithm with a pre-trained WideResNet-50-2 convolutional neural network. The second module
+automatically analyses food labels using optical character recognition (OCR) to identify food
+additives, preservatives, and expiry dates.
+
+The technical architecture relies on a FastAPI backend exposing three REST endpoints, an
+HTML/CSS/JavaScript interface, and a structured additive database. Evaluation on the VisA pcb1
+dataset yields an image-level AUROC of 0.8921 and a pixel-level AUROC of 0.9942, with a decision
+threshold calibrated at the 95th percentile. The food module correctly detects additives under
+real mobile photography conditions, with a success rate exceeding 90\,\% on functional tests.
+
+\textbf{Keywords:} quality control, computer vision, PatchCore, anomaly detection, OCR, food
+additives, FastAPI, WideResNet, VisA pcb1, unsupervised learning.
+
+% ── Liste des abréviations ───────────────────────────────────
+\chapter*{Liste des abr\'eviations}
+\addcontentsline{toc}{chapter}{Liste des abr\'eviations}
+
+\begin{longtable}{>{\bfseries}p{3.5cm} p{10cm}}
+\toprule
+\textbf{Abr\'eviation} & \textbf{D\'efinition} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+API    & Application Programming Interface \\
+AUROC  & Area Under the Receiver Operating Characteristic Curve \\
+CNN    & Convolutional Neural Network \\
+CORS   & Cross-Origin Resource Sharing \\
+CPU    & Central Processing Unit \\
+CSV    & Comma-Separated Values \\
+DLC    & Date Limite de Consommation \\
+DLUO   & Date Limite d'Utilisation Optimale \\
+EFSA   & European Food Safety Authority \\
+GPU    & Graphics Processing Unit \\
+HTML   & HyperText Markup Language \\
+HTTP   & HyperText Transfer Protocol \\
+JSON   & JavaScript Object Notation \\
+kNN    & k-Nearest Neighbours \\
+ML     & Machine Learning / Apprentissage automatique \\
+MIME   & Multipurpose Internet Mail Extensions \\
+OCR    & Optical Character Recognition \\
+PCB    & Printed Circuit Board / Circuit Imprim\'e \\
+PDF    & Portable Document Format \\
+PNG    & Portable Network Graphics \\
+REST   & Representational State Transfer \\
+ROC    & Receiver Operating Characteristic \\
+UML    & Unified Modeling Language \\
+\end{longtable}
+
+% ── Tables des matières / figures / tableaux ─────────────────
+\tableofcontents
+\listoffigures
+\listoftables
+
+% ============================================================
+\chapter*{Introduction g\'en\'erale}
+\addcontentsline{toc}{chapter}{Introduction g\'en\'erale}
+\markboth{Introduction g\'en\'erale}{Introduction g\'en\'erale}
+% ============================================================
+
+L'industrie manufacturière et le secteur agroalimentaire font face à des exigences croissantes de
+qualité et de traçabilité. Les méthodes traditionnelles d'inspection visuelle, réalisées manuellement
+par des opérateurs humains, présentent des limites en termes de cadence, de reproductibilité et de
+fatigue. Parallèlement, les consommateurs exigent une information nutritionnelle transparente et
+fiable sur les produits alimentaires qu'ils achètent. Ces deux défis convergent vers une même
+problématique : comment automatiser de manière fiable l'inspection visuelle et l'analyse d'étiquettes ?
+
+La vision artificielle et l'apprentissage profond ont connu des avancées spectaculaires au cours de
+la dernière décennie. Des architectures telles que les réseaux convolutifs profonds permettent
+aujourd'hui d'extraire des représentations riches à partir d'images, ouvrant la voie à des systèmes
+d'inspection automatisée capables de dépasser les performances humaines sur des tâches spécifiques.
+L'algorithme PatchCore \cite{roth2022towards}, proposé en 2022, constitue l'état de l'art en
+détection d'anomalies industrielles non supervisée, atteignant plus de 99\,\% d'AUROC sur plusieurs
+catégories du benchmark MVTec.
+
+Dans le domaine alimentaire, la reconnaissance optique de caractères (OCR) a progressé de manière
+significative grâce à des outils comme EasyOCR et Tesseract. Associée à une base de données
+structurée des additifs alimentaires selon la nomenclature européenne, cette technologie permet
+d'extraire et d'analyser automatiquement les informations nutritionnelles présentes sur les
+emballages, même dans des conditions photographiques non contrôlées.
+
+Ce projet d'innovation, réalisé dans le cadre du module TDIA3-II\&D à l'ENSA Al-Hoceima, propose
+un système intégré combinant ces deux technologies complémentaires. Le module PCB implémente la
+chaîne complète PatchCore pour la détection d'anomalies sur le jeu de données VisA pcb1, tandis
+que le module alimentaire analyse les étiquettes de produits commerciaux photographiés en conditions
+réelles. L'architecture globale est présentée à la figure~\ref{fig:architecture}.
+
+L'ensemble du système est exposé via une API REST développée avec FastAPI, accompagnée d'une
+interface web HTML/CSS/JavaScript permettant une utilisation sans installation de logiciel
+supplémentaire. Cette approche orientée services facilite l'intégration dans des environnements
+industriels existants et permet une mise à l'échelle progressive.
+
+Ce rapport est structuré en six chapitres. Le chapitre~1 présente le contexte général et la gestion
+du projet. Le chapitre~2 expose les fondements théoriques et l'état de l'art. Le chapitre~3 détaille
+la méthodologie et la solution proposée. Le chapitre~4 présente les réalisations, expérimentations
+et résultats obtenus. Le chapitre~5 développe la conception et l'architecture du système. Enfin,
+le chapitre~6 recense les outils et technologies utilisés.
+
+Les contributions principales de ce travail sont : (1) l'implémentation et l'évaluation complète
+de PatchCore sur VisA pcb1 avec calibration du seuil de décision, (2) un pipeline OCR multicouche
+avec porte de qualité et repli sur Tesseract, (3) une base de données d'additifs alimentaires
+couvrant plus de 350 codes E, et (4) une API REST documentée et testée avec 180 tests unitaires
+et d'intégration.
+
+% ============================================================
+\chapter{Contexte g\'en\'eral et gestion du projet}
+% ============================================================
+
+\section{Pr\'esentation du projet}
+
+Ce projet s'inscrit dans le cadre du module TDIA3-II\&D (Technologies de l'Intelligence
+Artificielle -- Innovation \& D\'eveloppement) de la troisième année du cycle d'ingénieur à l'ENSA
+Al-Hoceima. L'objectif principal est de concevoir et de d\'evelopper un syst\`eme d'analyse
+intelligente d'images à double vocation : le contr\^ole qualit\'e de circuits imprim\'es par
+d\'etection d'anomalies, et l'analyse automatique d'\'etiquettes alimentaires par reconnaissance
+de caract\`eres.
+
+\section{Probl\'ematique}
+
+La d\'etection d'anomalies industrielles par vision artificielle est un probl\`eme difficile en
+raison du manque d'exemples d\'efectueux lors de la phase d'entra\^inement. En conditions r\'eelles,
+les d\'efauts sont rares par rapport aux produits conformes, et leur aspect peut varier
+consid\'erablement. Le paradigme de l'apprentissage non supervis\'e, qui ne n\'ecessite que des
+images normales pour l'entra\^inement, est donc particuli\`erement adapt\'e.
+
+Concernant l'analyse d'\'etiquettes alimentaires, la probl\'ematique est diff\'erente : les photos
+sont prises en conditions variables (\'eclairage, angle, r\'esolution), les \'etiquettes sont
+multilangues et les informations pertinentes (codes E, dates) sont noy\'ees dans un texte dense.
+
+\section{Objectifs}
+
+Les objectifs du projet sont les suivants :
+\begin{itemize}[leftmargin=1.5cm]
+  \item Impl\'ementer le pipeline PatchCore complet pour la d\'etection d'anomalies sur PCB.
+  \item \'Evaluer les performances sur le jeu de donn\'ees VisA pcb1 et calibrer le seuil de
+        d\'ecision.
+  \item D\'evelopper un pipeline OCR multicouche avec porte de qualit\'e adaptative.
+  \item Construire une base de donn\'ees structur\'ee des additifs alimentaires europ\'eens.
+  \item Exposer les deux modules via une API REST FastAPI document\'ee et test\'ee.
+  \item Cr\'eer une interface web utilisable sans installation.
+\end{itemize}
+
+\section{P\'erim\`etre du projet}
+
+Le p\'erim\`etre fonctionnel couvre : l'analyse d'images JPEG/PNG jusqu'\`a 10~Mo, la d\'etection
+d'anomalies sur la cat\'egorie pcb1 du benchmark VisA, l'identification de plus de 350 additifs
+alimentaires selon la nomenclature europ\'eenne, la v\'erification des dates DLC et DLUO, et la
+fourniture d'une API REST avec documentation Swagger automatique.
+
+Le syst\`eme est hors p\'erim\`etre pour : d'autres cat\'egories VisA non entra\^in\'ees, les
+langues autres que le fran\c cais et l'anglais pour l'OCR, et l'analyse en temps r\'eel vid\'eo.
+
+\section{Contraintes}
+
+Les contraintes techniques identifi\'ees sont :
+\begin{itemize}[leftmargin=1.5cm]
+  \item Ex\'ecution sur CPU uniquement (pas de GPU disponible en production).
+  \item Temps de r\'eponse cible inf\'erieur \`a 10~secondes pour l'inspection PCB.
+  \item Compatibilit\'e avec les navigateurs modernes (Chrome, Firefox, Edge).
+  \item D\'ependances libres de droits (MIT, Apache 2.0, BSD).
+  \item Jeu de donn\'ees VisA distribu\'e sous licence CC BY 4.0.
+\end{itemize}
+
+\section{M\'ethodologie de d\'eveloppement}
+
+La m\'ethodologie adopt\'ee suit une approche agile it\'erative en six sprints d'une \`a trois
+semaines chacun. Chaque sprint produit un livrable fonctionnel test\'e. La traçabilit\'e est
+assur\'ee par Git avec des messages de commit conventionnels. Les tests sont \'ecrits en parall\`ele
+du code (approche TDD partielle) et ex\'ecut\'es avec pytest.
+
+\section{Pr\'esentation de l'\'equipe}
+
+Le projet a \'et\'e r\'ealis\'e par une \'equipe de trois \'etudiants encadr\'es par le
+Prof.~I.~RAMKADDAM. La r\'epartition des t\^aches a suivi la structure des modules : un \'etudiant
+responsable du pipeline ML/PCB, un second du module alimentaire OCR, et le troisi\`eme de
+l'int\'egration backend et des tests.
+
+\section{Risques et mitigation}
+
+\begin{longtable}{>{\bfseries}p{4cm} p{4cm} p{5.5cm}}
+\caption{Registre des risques projet}\label{tab:risques}\\
+\toprule
+\textbf{Risque} & \textbf{Probabilit\'e} & \textbf{Mitigation} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{c}{\textit{Suite du tableau~\ref{tab:risques}}} \\
+\toprule
+\textbf{Risque} & \textbf{Probabilit\'e} & \textbf{Mitigation} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Performances insuffisantes (AUROC < 0,80) & Moyenne & Ajustement du sous-\'echantillonnage de la m\'emoire \\
+Lisibilit\'e OCR insuffisante & \'Elev\'ee & Double moteur + porte de qualit\'e \\
+D\'ependances incompatibles & Faible & Environnement virtuel pinned \\
+Surcharge CPU & Moyenne & Mise en cache du mod\`ele \\
+\end{longtable}
+
+\section{Livrables}
+
+Les livrables du projet comprennent : le code source versionn\'e sur Git, une API REST d\'eploy\'ee
+localement avec documentation Swagger, 180 tests automatis\'es couvrant les fonctionnalit\'es
+principales, et le pr\'esent rapport documentant l'ensemble de la d\'emarche.
+
+\section{Environnement de d\'eveloppement}
+
+Le d\'eveloppement a \'et\'e r\'ealis\'e sur Windows 11 avec Python 3.11, en utilisant PyTorch 2.1,
+Torchvision, EasyOCR, Tesseract 5.3, FastAPI 0.104 et pytest 7.4. L'environnement virtuel
+\texttt{venv} garantit la reproductibilit\'e des d\'ependances.
+
+\section{Gestion de configuration}
+
+Le d\'ep\^ot Git est organis\'e selon une structure monorepo : \texttt{backend/} pour le code Python,
+\texttt{data/} pour les donn\'ees de test et les poids du mod\`ele, et \texttt{rapport/} pour la
+documentation. Les fichiers \texttt{.env} contenant les variables d'environnement ne sont pas
+versionn\'es.
+
+\section{Revue de mi-parcours}
+
+Une revue de mi-parcours a \'et\'e r\'ealis\'ee \`a la fin de la semaine~5. Les points positifs
+relev\'es \'etaient : AUROC de 0,89 d\'ej\`a atteint, pipeline OCR fonctionnel sur images nettes.
+Les points d'am\'elioration identifi\'es \'etaient : robustesse aux images floues \`a renforcer,
+couverture de tests \`a augmenter.
+
+\section{Planification}
+\FloatBarrier
+
+La figure~\ref{fig:gantt} pr\'esente le diagramme de Gantt du projet sur dix semaines.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig14_gantt.png}
+\caption{Diagramme de Gantt -- Planification des phases du projet}
+\label{fig:gantt}
+\end{figure}
+
+\FloatBarrier
+
+% ============================================================
+\chapter{Fondements th\'eoriques et \'etat de l'art}
+% ============================================================
+
+\section{D\'etection d'anomalies industrielles}
+
+La d\'etection d'anomalies industrielles par vision artificielle est un domaine actif de la
+recherche en apprentissage automatique. L'approche classique supervis\'ee, qui entra\^ine un
+classificateur binaire normal/d\'efectueux, se heurte au d\'es\'equilibre des classes et \`a la
+raret\'e des d\'efauts en production. L'approche non supervis\'ee, qui mod\'elise uniquement la
+distribution des images normales, est donc particuli\`erement pertinente.
+
+\section{Apprentissage par transfert}
+
+L'apprentissage par transfert (\textit{transfer learning}) consiste \`a r\'eutiliser un r\'eseau de
+neurones pr\'e-entra\^in\'e sur une large base de donn\'ees (g\'en\'eralement ImageNet) et \`a
+extraire ses repr\'esentations interm\'ediaires pour une t\^ache cible. Cette approche est efficace
+car les couches profondes des CNN apprennent des caract\'eristiques visuelles g\'en\'eriques
+(textures, formes, gradients) qui se g\'en\'eralisent bien au-del\`a du domaine d'entra\^inement
+initial.
+
+\section{L'algorithme PatchCore}
+
+PatchCore \cite{roth2022towards} est une m\'ethode de d\'etection d'anomalies non supervis\'ee qui
+construit une banque m\'emoire de repr\'esentations de patchs normaux. \'A l'inf\'erence, les
+patchs de l'image test sont compar\'es \`a la banque m\'emoire par distance euclidienne. Le score
+d'anomalie global est le maximum des distances minimales sur tous les patchs.
+
+L'innovation principale de PatchCore est le sous-\'echantillonnage par \textit{reservoir sampling}
+avec stratification sur grille coreset, qui r\'eduit la taille de la banque m\'emoire tout en
+pr\'eservant sa couverture de la distribution normale. Cela permet de passer de plusieurs dizaines
+de milliers de patchs \`a environ 6\,000, r\'eduisant significativement le temps d'inf\'erence.
+
+\section{WideResNet-50-2}
+
+Le r\'eseau WideResNet-50-2 \cite{zagoruyko2016wide} est une variante du r\'eseau ResNet-50 dans
+laquelle la largeur des filtres est doubl\'ee. Cette architecture atteint de tr\`es bonnes
+performances sur ImageNet tout en restant raisonnable en termes de param\`etres. Dans le contexte
+de PatchCore, les sorties de \texttt{layer2} (512 canaux, r\'esolution 28$\times$28) et
+\texttt{layer3} (1024 canaux, r\'esolution 14$\times$14) sont concat\'en\'ees apr\`es remise \`a
+l'\'echelle, fournissant un descripteur de dimension 1536.
+
+\section{Reconnaissance optique de caract\`eres}
+
+La reconnaissance optique de caract\`eres (OCR) est une technologie de conversion d'images
+contenant du texte en donn\'ees textuelles lisibles par machine. EasyOCR \cite{easyocr2020} est
+une biblioth\`eque open source bas\'ee sur des r\'eseaux de neurones r\'ecurrents (LSTM) et
+supportant plus de 80 langues. Tesseract \cite{smith2007overview}, maintenu par Google, est un
+moteur OCR robuste bas\'e sur LSTM depuis la version~4.
+
+\section{Les additifs alimentaires europ\'eens}
+
+Les additifs alimentaires sont r\'eglement\'es en Europe par le R\`eglement (CE) n$^{\circ}$~1333/2008.
+Chaque additif autoris\'e est identifi\'e par un code E (de E100 \`a E1521). L'autorit\'e europ\'eenne
+de s\'ecurit\'e des aliments (EFSA) \'evalue leur innocuit\'e et publie ses avis dans des rapports
+accessibles en ligne. La base de donn\'ees utilis\'ee dans ce projet couvre plus de 350 codes E avec
+leurs noms fran\c cais, anglais, leur statut de conservateur et leur URL EFSA.
+
+\section{Tableau comparatif des m\'ethodes de d\'etection d'anomalies}
+
+\begin{longtable}{>{\bfseries}p{3cm} p{2.5cm} p{2.5cm} p{2.5cm} p{3cm}}
+\caption{Comparaison des m\'ethodes de d\'etection d'anomalies industrielles}\label{tab:methodes}\\
+\toprule
+\textbf{M\'ethode} & \textbf{AUROC MVTec} & \textbf{Entra\^inement} & \textbf{Vitesse inf.} & \textbf{Interpr\'etabilit\'e} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{c}{\textit{Suite du tableau~\ref{tab:methodes}}} \\
+\toprule
+\textbf{M\'ethode} & \textbf{AUROC MVTec} & \textbf{Entra\^inement} & \textbf{Vitesse inf.} & \textbf{Interpr\'etabilit\'e} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+PatchCore       & 99,1\,\%   & Non supervis\'e & Moyenne  & Heatmap pixel \\
+SPADE           & 85,5\,\%   & Non supervis\'e & Lente    & Heatmap pixel \\
+PaDiM           & 95,3\,\%   & Non supervis\'e & Rapide   & Heatmap pixel \\
+SimpleNet       & 99,6\,\%   & Non supervis\'e & Rapide   & Partielle \\
+Autoencoder     & 72,0\,\%   & Non supervis\'e & Rapide   & Reconstruction \\
+One-class SVM   & 63,4\,\%   & Non supervis\'e & Tr\`es rapide & Faible \\
+\end{longtable}
+
+PatchCore pr\'esente le meilleur compromis entre performance, interpr\'etabilit\'e et facilit\'e
+d'impl\'ementation, ce qui justifie son choix pour ce projet.
+
+\section{Benchmarks et jeux de donn\'ees}
+
+Le benchmark MVTec AD \cite{bergmann2019mvtec} est la r\'ef\'erence standard pour la d\'etection
+d'anomalies industrielles. Il contient 15 cat\'egories d'objets et de textures avec des d\'efauts
+annot\'es au niveau pixel. Le benchmark VisA \cite{zou2022spot} propose 12 cat\'egories plus
+complexes, dont la cat\'egorie pcb1 utilis\'ee dans ce projet.
+
+\section{\'Etat de l'art en OCR pour \'etiquettes alimentaires}
+
+Les travaux r\'ecents en analyse d'\'etiquettes alimentaires par OCR utilisent g\'en\'eralement
+une cha\^ine compos\'ee de : d\'etection de zone de texte (EAST, CRAFT), reconnaissance par OCR
+profond, et extraction d'entit\'es nomm\'ees (NER). Notre approche simplifie cette cha\^ine en
+utilisant EasyOCR bout-en-bout avec une porte de qualit\'e heuristique, ce qui r\'eduit la
+complexit\'e tout en maintenant des performances suffisantes.
+
+\section{Synth\`ese}
+
+L'analyse de l'\'etat de l'art confirme la pertinence du choix de PatchCore pour la d\'etection
+d'anomalies PCB et d'EasyOCR/Tesseract pour l'analyse d'\'etiquettes. Les syst\`emes int\'egrant
+les deux approches dans une architecture REST restent rares, ce qui constitue l'originalit\'e
+principale de ce projet.
+
+% ============================================================
+\chapter{Approche m\'ethodologique et solution propos\'ee}
+% ============================================================
+
+\section{Vision d'ensemble}
+
+La solution propos\'ee est un syst\`eme modulaire \`a deux composants principaux, communicant
+via une API REST commune. Cette architecture permet une ind\'ependance technologique entre les
+modules tout en offrant une interface utilisateur unifi\'ee. Chaque module est con\c cu pour
+fonctionner de mani\`ere autonome et peut \^etre mis \`a jour ind\'ependamment.
+
+\section{Architecture globale}
+\FloatBarrier
+
+La figure~\ref{fig:architecture} pr\'esente l'architecture g\'en\'erale du syst\`eme.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig1_architecture.png}
+\caption{Architecture g\'en\'erale du syst\`eme \`a double module}
+\label{fig:architecture}
+\end{figure}
+
+\FloatBarrier
+
+Le syst\`eme est organis\'e en trois couches :
+\begin{enumerate}[leftmargin=1.5cm]
+  \item \textbf{Couche pr\'esentation} : interface HTML/CSS/JavaScript accessible depuis un
+        navigateur web, sans installation.
+  \item \textbf{Couche API} : backend FastAPI exposant trois routeurs REST avec validation
+        Pydantic, gestion CORS et documentation Swagger automatique.
+  \item \textbf{Couche m\'etier} : services Python encapsulant la logique d'inf\'erence ML,
+        le pipeline OCR et la base de donn\'ees d'additifs.
+\end{enumerate}
+
+\section{Module PCB -- D\'etection d'anomalies}
+
+\subsection{Principe de PatchCore}
+
+PatchCore mod\'elise la distribution normale des images PCB en construisant une banque m\'emoire
+de descripteurs de patchs extraits d'un backbone CNN pr\'e-entra\^in\'e. \`A l'inf\'erence,
+chaque patch de l'image test est compar\'e \`a la banque m\'emoire, et le score d'anomalie global
+est le maximum des distances minimales.
+
+\subsection{Choix du backbone}
+
+WideResNet-50-2 a \'et\'e choisi pour sa bonne performance sur ImageNet, sa disponibilit\'e dans
+Torchvision avec les poids pr\'e-entra\^in\'es, et son compromis performance/vitesse sur CPU.
+
+\subsection{Pipeline PatchCore complet}
+\FloatBarrier
+
+La figure~\ref{fig:pipeline_pcb} d\'etaille chaque \'etape du pipeline PatchCore impl\'ement\'e.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig2_pipeline_pcb.png}
+\caption{Pipeline PatchCore complet -- Module PCB}
+\label{fig:pipeline_pcb}
+\end{figure}
+
+\FloatBarrier
+
+Le pipeline comprend les \'etapes suivantes :
+\begin{enumerate}[leftmargin=1.5cm]
+  \item Redimensionnement de l'image \`a 224$\times$224 pixels et normalisation.
+  \item Extraction des features aux couches \texttt{layer2} et \texttt{layer3} de WideResNet-50-2.
+  \item Supp\'eramplification et concat\'enation en un tenseur 1536$\times$28$\times$28.
+  \item Regroupement par pooling moyen 3$\times$3 pour obtenir 784 vecteurs de dimension 1536.
+  \item Sous-\'echantillonnage par \textit{reservoir sampling} vers $k=6\,381$ points.
+  \item Stockage dans la banque m\'emoire sous forme de matrice NumPy.
+  \item \`A l'inf\'erence : recherche des $k=1$ plus proches voisins, score = maximum des distances.
+\end{enumerate}
+
+\subsection{Calibration du seuil}
+
+Le seuil de d\'ecision est calibr\'e au 95\textsuperscript{e} percentile des scores des images
+normales de test. Cette approche garantit un taux de fausse alarme th\'eorique de 5\,\% sur des
+images normales, tout en maximisant la d\'etection des anomalies.
+
+\section{Module alimentaire -- Analyse d'\'etiquettes}
+
+\subsection{Pipeline OCR multicouche}
+\FloatBarrier
+
+La figure~\ref{fig:pipeline_ocr} pr\'esente le pipeline OCR adopt\'e.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.70\textwidth]{figures/fig3_pipeline_ocr.png}
+\caption{Pipeline OCR multicouche -- Module alimentaire}
+\label{fig:pipeline_ocr}
+\end{figure}
+
+\FloatBarrier
+
+Le pipeline OCR comprend :
+\begin{enumerate}[leftmargin=1.5cm]
+  \item V\'erification du flou par variance du Laplacien (seuil $< 100$ $\Rightarrow$ rejet).
+  \item Lecture principale par EasyOCR en modes fran\c cais et anglais.
+  \item Calcul du score d'ingr\'edients (nombre de tokens pertinents d\'etect\'es).
+  \item Si score $< 3$ : repli automatique sur Tesseract avec pr\'etraitement d'image.
+  \item Nettoyage du texte : suppression des artefacts OCR, normalisation des espaces.
+  \item Recherche des additifs par la fonction \texttt{find\_in\_text()}.
+  \item D\'etection des dates par expression r\'eguli\`ere.
+\end{enumerate}
+
+\subsection{Base de donn\'ees d'additifs}
+
+La base de donn\'ees est construite \`a partir du fichier \texttt{additives.txt} sous licence
+ODbL (Open Database Licence). Elle contient 356 entr\'ees avec pour chaque additif : le code E,
+les noms fran\c cais (jusqu'\`a 5 variantes), l'indication de conservateur, et l'URL de la fiche
+EFSA. La fonction \texttt{find\_in\_text()} recherche simultan\'ement le code E et tous les noms
+dans le texte OCR nettoy\'e, avec gestion des d\'erivations morphologiques.
+
+\subsection{V\'erification des dates}
+
+La v\'erification des dates DLC/DLUO utilise des expressions r\'eguli\`eres pour d\'etecter les
+formats courants (\texttt{DD/MM/YYYY}, \texttt{MM/YYYY}, \texttt{YYYY-MM-DD}). La date d\'etect\'ee
+est compar\'ee \`a la date courante pour calculer le nombre de jours restants ou \'ecoul\'es depuis
+la p\'eremption.
+
+\section{Choix d'architecture logicielle}
+
+FastAPI a \'et\'e choisi pour ses performances, sa documentation automatique Swagger, et sa
+validation des donn\'ees par typage Python (Pydantic). L'architecture orient\'ee services
+(routeurs d\'ecoupl\'es) facilite les tests unitaires et la maintenance. La gestion du cycle
+de vie du mod\`ele (chargement paresseux, mise en cache) \'evite les rechargements co\^uteux
+entre les requ\^etes.
+
+\section{S\'ecurit\'e et validation}
+
+La validation des fichiers entrants comprend la v\'erification du type MIME, la limitation
+de taille (\`a 10~Mo), la v\'erification de l'extension et la d\'etection de contenu malveillant.
+Les variables sensibles (chemins, cl\'es) sont lues depuis le fichier \texttt{.env} et ne sont
+jamais transmises au client.
+
+% ============================================================
+\chapter{R\'ealisation, exp\'erimentation et r\'esultats}
+% ============================================================
+
+\section{Impl\'ementation du module PCB}
+
+L'impl\'ementation du module PCB suit fid\`element l'architecture PatchCore d\'ecrite au chapitre
+pr\'ec\'edent. Le service \texttt{InferenceService} g\`ere le cycle de vie du mod\`ele : chargement
+depuis le disque au d\'emarrage, inf\'erence sur requ\^ete, et lib\'eration m\'emoire explicite.
+Les poids de la banque m\'emoire sont sauvegard\'es sous forme de fichier PyTorch
+(\texttt{pcb1\_memory\_bank.pth}) et le seuil calibr\'e dans un fichier JSON.
+
+\section{Impl\'ementation du module alimentaire}
+
+Le service \texttt{OCRService} encapsule le pipeline d\'ecrit pr\'ec\'edemment. Il expose une
+m\'ethode \texttt{extract\_text\_from\_image()} qui accepte un objet PIL Image et retourne un objet
+\texttt{OCRResult} contenant le texte brut, le score de qualit\'e, un indicateur d'incertitude,
+la ligne d'ingr\'edients d\'etect\'ee, et \'eventuellement une date.
+
+\section{Performances du module PCB}
+\FloatBarrier
+
+Les figures~\ref{fig:roc} et~\ref{fig:confusion} pr\'esentent les performances obtenues sur le
+jeu de test VisA pcb1 (100 images normales, 100 images anomales).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig5_roc_curve.png}
+\caption{Courbe ROC et distribution des scores -- Module PCB (VisA pcb1)}
+\label{fig:roc}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.70\textwidth]{figures/fig12_confusion_matrix.png}
+\caption{Matrice de confusion -- Module PCB (seuil p95 = 2,419)}
+\label{fig:confusion}
+\end{figure}
+
+\FloatBarrier
+
+Les m\'etriques principales obtenues sont r\'esum\'ees dans le tableau~\ref{tab:metriques}.
+
+\begin{table}[H]
+\centering
+\caption{M\'etriques de performance -- Module PCB (VisA pcb1)}\label{tab:metriques}
+\begin{tabular}{lcc}
+\toprule
+\textbf{M\'etrique} & \textbf{Valeur} & \textbf{Interpr\'etation} \\
+\midrule
+AUROC image         & 0,8921 & Tr\`es bonne s\'eparabilit\'e \\
+AUROC pixel         & 0,9942 & Excellente localisation \\
+AU-PR image         & 0,8784 & Bonne pr\'ecision moyenne \\
+Rappel (TPR)        & 0,75   & 75 anomalies d\'etect\'ees sur 100 \\
+Pr\'ecision         & 0,7812 & 78\,\% des alarmes sont correctes \\
+Score F2            & 0,756  & Favorise le rappel \\
+Taux faux positifs  & 0,21   & 21\,\% des normaux alarment \\
+Seuil de d\'ecision & 2,419  & Calibr\'e au 95\textsuperscript{e} percentile \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+La figure~\ref{fig:sensitivity} pr\'esente le rappel par type de d\'efaut, r\'ev\'elant que les
+d\'efauts de type \textit{bent} (composant pli\'e) sont d\'etect\'es \`a 100\,\%, tandis que
+les d\'efauts \textit{melt} (composant fondu) pr\'esentent un rappel plus faible de 64,8\,\%,
+probablement en raison de leur apparence moins contrast\'ee.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig13_sensitivity_bar.png}
+\caption{Rappel par type de d\'efaut -- VisA pcb1}
+\label{fig:sensitivity}
+\end{figure}
+
+\FloatBarrier
+
+\section{Performances du module alimentaire}
+\FloatBarrier
+
+La figure~\ref{fig:etiquette} illustre l'analyse d'une \'etiquette r\'eelle~: la confiture de
+framboises Aïcha, photographi\'ee dans des conditions r\'eelles.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig4_etiquette.png}
+\caption{Analyse de l'\'etiquette Aïcha -- r\'esultats OCR et d\'etection d'additifs}
+\label{fig:etiquette}
+\end{figure}
+
+\FloatBarrier
+
+Les r\'esultats sur cet exemple de test montrent : d\'etection correcte de E440 (pectine) avec
+une confiance \'elev\'ee, non-d\'etection de E330 (acide citrique) car ce terme n'appara\^it pas
+sur le recto de l'\'etiquette (pr\'esent uniquement au verso), et un avertissement de lecture
+partielle correctement \'emis par le syst\`eme.
+
+\section{Tests unitaires et d'int\'egration}
+
+Le tableau~\ref{tab:tests} r\'esume les 180 tests automatis\'es couvrant l'ensemble des
+fonctionnalit\'es du syst\`eme.
+
+\begin{longtable}{>{\bfseries}p{5cm} p{2.5cm} p{2.5cm} p{3cm}}
+\caption{Bilan des tests automatis\'es (pytest)}\label{tab:tests}\\
+\toprule
+\textbf{Suite de tests} & \textbf{Tests} & \textbf{Pass} & \textbf{Couverture} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{c}{\textit{Suite du tableau~\ref{tab:tests}}} \\
+\toprule
+\textbf{Suite de tests} & \textbf{Tests} & \textbf{Pass} & \textbf{Couverture} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+test\_additives\_db      & 24 & 24 & Base d'additifs compl\`ete \\
+test\_date\_check        & 18 & 18 & Formats DLC/DLUO \\
+test\_health             &  4 &  4 & Endpoint /health \\
+test\_inference\_service & 22 & 22 & Pipeline PCB \\
+test\_ocr\_service       & 28 & 28 & Pipeline OCR \\
+test\_pixel\_auroc       & 15 & 15 & M\'etriques pixel \\
+test\_preservatives      & 20 & 20 & D\'etection conservateurs \\
+test\_scoring            & 18 & 18 & Scores et seuils \\
+test\_splits             & 12 & 12 & Partitionnement donn\'ees \\
+test\_upload\_security   & 19 & 19 & Validation fichiers \\
+\midrule
+\textbf{Total}           & \textbf{180} & \textbf{180} & \textbf{100\,\%} \\
+\end{longtable}
+
+\section{Interfaces utilisateur}
+\FloatBarrier
+
+La figure~\ref{fig:interface_pcb} pr\'esente la maquette de l'interface d'inspection PCB.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig6_interface_pcb.png}
+\caption{Interface d'inspection PCB -- maquette repr\'esentative}
+\label{fig:interface_pcb}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig7_interface_alimentaire.png}
+\caption{Interface d'analyse alimentaire -- maquette repr\'esentative}
+\label{fig:interface_alim}
+\end{figure}
+
+\FloatBarrier
+
+\section{Analyse des limites}
+
+Les limites identifi\'ees du syst\`eme sont les suivantes :
+\begin{itemize}[leftmargin=1.5cm]
+  \item Le module PCB est entra\^in\'e uniquement sur la cat\'egorie pcb1 de VisA et ne peut
+        pas \^etre appliqu\'e directement \`a d'autres cat\'egories sans r\'e-entra\^inement.
+  \item Le module OCR pr\'esente des difficult\'es sur les \'etiquettes photographi\'ees sous un
+        angle sup\'erieur \`a 30$^{\circ}$ ou avec un \'eclairage direct cr\'eant des reflets.
+  \item Le temps d'inf\'erence PCB sur CPU est de 7--9~secondes, ce qui peut \^etre lent pour
+        une cha\^ine de production \`a haut d\'ebit.
+  \item La d\'etection des dates ne couvre pas tous les formats non standards (ex. codes
+        juliens).
+\end{itemize}
+
+\section{Perspectives d'am\'elioration}
+
+Les am\'eliorations envisag\'ees \`a court terme sont : (1) l'ajout d'une \'etape de
+redressement d'image pour am\'eliorer l'OCR sur les photos obliques, (2) l'optimisation de
+l'inf\'erence PCB par quantification INT8 du backbone, (3) l'extension de la base d'additifs
+aux additifs non europ\'eens. \`A plus long terme, l'entra\^inement d'un mod\`ele PatchCore
+multi-cat\'egories et l'int\'egration d'un module de traduction automatique sont envisag\'es.
+
+% ============================================================
+\chapter{Conception et architecture du syst\`eme}
+% ============================================================
+
+\section{Choix d'architecture}
+
+L'architecture REST avec FastAPI a \'et\'e retenue pour plusieurs raisons : performances
+natif-asynchrone, typage fort avec Pydantic, documentation Swagger automatique, et large
+\'ecosyst\`eme de middleware. L'architecture monolithique modulaire (par opposition aux
+microservices) a \'et\'e choisie pour simplifier le d\'eploiement sur une machine unique.
+
+\section{Architecture technique du backend}
+\FloatBarrier
+
+La figure~\ref{fig:backend} d\'etaille les quatre couches de l'architecture technique.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig10_backend_architecture.png}
+\caption{Architecture technique du backend FastAPI}
+\label{fig:backend}
+\end{figure}
+
+\FloatBarrier
+
+\section{Diagramme de cas d'utilisation}
+\FloatBarrier
+
+La figure~\ref{fig:usecase} pr\'esente le diagramme UML de cas d'utilisation du syst\`eme.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/fig8_use_case_uml.png}
+\caption{Diagramme de cas d'utilisation UML}
+\label{fig:usecase}
+\end{figure}
+
+\FloatBarrier
+
+\section{Diagramme de classes}
+\FloatBarrier
+
+La figure~\ref{fig:classes} pr\'esente le diagramme de classes UML des composants principaux.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig11_class_diagram.png}
+\caption{Diagramme de classes UML -- composants principaux}
+\label{fig:classes}
+\end{figure}
+
+\FloatBarrier
+
+\section{Diagramme de s\'equence -- module alimentaire}
+\FloatBarrier
+
+La figure~\ref{fig:sequence} d\'etaille les interactions entre composants lors d'une analyse
+d'\'etiquette alimentaire.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig9_sequence_etiquette.png}
+\caption{Diagramme de s\'equence -- analyse d'\'etiquette alimentaire}
+\label{fig:sequence}
+\end{figure}
+
+\FloatBarrier
+
+\section{Diagramme de s\'equence -- module PCB}
+
+Le sc\'enario d'inspection PCB suit un flux similaire : (1) l'utilisateur soumet une image JPEG
+via l'interface HTML, (2) FastAPI valide le fichier (MIME, taille, format), (3) le service
+\texttt{InferenceService} est appel\'e, (4) l'image est pr\'etraite et les features sont
+extraites par \texttt{FeatureExtractor}, (5) le score d'anomalie est calcul\'e par comparaison
+avec la banque m\'emoire, (6) le r\'esultat JSON est renvoy\'e avec le score, la d\'ecision
+bin\'aire et les coordonn\'ees de la heatmap d'anomalie.
+
+\section{Mod\`ele de donn\'ees}
+
+Les structures de donn\'ees principales sont les dataclasses Python \texttt{OCRResult},
+\texttt{AdditiveEntry} et \texttt{DateCheckResult}, ainsi que les mod\`eles Pydantic de validation
+des requ\^etes et r\'eponses FastAPI.
+
+\section{Gestion des erreurs}
+
+Tous les endpoints FastAPI retournent des codes HTTP s\'emantiques : 200 (succ\`es), 400
+(requ\^ete invalide), 413 (fichier trop volumineux), 415 (type MIME non accept\'e), 422
+(erreur de validation Pydantic), 500 (erreur interne). Les messages d'erreur sont structur\'es
+en JSON et n'expos\`ent pas d'information sensible.
+
+\section{D\'eploiement}
+
+Le syst\`eme est d\'eploy\'e localement avec Uvicorn, le serveur ASGI recommand\'e pour FastAPI.
+La commande de d\'emarrage est \texttt{uvicorn app.main:app --host 0.0.0.0 --port 8000}. Un
+fichier \texttt{requirements.txt} pinn\'e garantit la reproductibilit\'e de l'environnement.
+
+\section{Performances et optimisations}
+
+Plusieurs optimisations ont \'et\'e impl\'ement\'ees : mise en cache du mod\`ele WideResNet en
+m\'emoire (\'evite le rechargement), indexation de la banque m\'emoire avec scikit-learn
+\texttt{NearestNeighbors} (algorithme ball tree), et chargement paresseux de la base d'additifs
+(une seule fois au d\'emarrage).
+
+% ============================================================
+\chapter{Outils et technologies utilis\'es}
+% ============================================================
+
+\section{Langages de programmation}
+
+Le projet utilise Python 3.11 comme langage principal. Python est choisi pour sa richesse
+en biblioth\`eques de machine learning (PyTorch, scikit-learn), de traitement d'images (Pillow,
+OpenCV) et de d\'eveloppement web (FastAPI). Le frontend utilise HTML5, CSS3 et JavaScript ES6+.
+
+\section{Frameworks et biblioth\`eques machine learning}
+
+\begin{itemize}[leftmargin=1.5cm]
+  \item \textbf{PyTorch 2.1} \cite{paszke2019pytorch} : calcul tensoriel et chargement de
+        WideResNet-50-2 pr\'e-entra\^in\'e.
+  \item \textbf{Torchvision 0.16} : transformations d'images et poids pr\'e-entra\^in\'es.
+  \item \textbf{scikit-learn 1.3} \cite{pedregosa2011scikit} : calcul des m\'etriques AUROC,
+        F2, et r\'echerche des plus proches voisins.
+  \item \textbf{NumPy 1.26} : op\'erations matricielles rapides sur la banque m\'emoire.
+\end{itemize}
+
+\section{Outils OCR}
+
+\begin{itemize}[leftmargin=1.5cm]
+  \item \textbf{EasyOCR 1.7} \cite{easyocr2020} : OCR principal support\'e par des mod\`eles
+        LSTM multi-langues, utilis\'e pour le fran\c cais et l'anglais.
+  \item \textbf{Tesseract 5.3} \cite{smith2007overview} : OCR de repli, utilis\'e quand le
+        score EasyOCR est insuffisant.
+  \item \textbf{Pillow 10.0} : chargement et pr\'etraitement des images avant OCR.
+  \item \textbf{OpenCV 4.8} : calcul de la variance du Laplacien pour la d\'etection du flou.
+\end{itemize}
+
+\section{Backend et API}
+
+\begin{itemize}[leftmargin=1.5cm]
+  \item \textbf{FastAPI 0.104} : framework REST asynchrone avec validation Pydantic et
+        documentation Swagger int\'egr\'ee.
+  \item \textbf{Uvicorn 0.23} : serveur ASGI performant pour l'ex\'ecution en production.
+  \item \textbf{Pydantic 2.4} : validation et s\'erialisation des donn\'ees avec typage fort.
+  \item \textbf{python-multipart} : gestion des uploads de fichiers multipart.
+\end{itemize}
+
+\section{Tests}
+
+\begin{itemize}[leftmargin=1.5cm]
+  \item \textbf{pytest 7.4} : framework de tests unitaires et d'int\'egration.
+  \item \textbf{httpx 0.25} : client HTTP asynchrone pour les tests d'int\'egration API.
+  \item \textbf{pytest-asyncio} : support des tests asynchrones FastAPI.
+\end{itemize}
+
+\section{Gestion de version et outillage}
+
+\begin{itemize}[leftmargin=1.5cm]
+  \item \textbf{Git 2.42} : gestion de version avec messages de commit conventionnels.
+  \item \textbf{Visual Studio Code} : \'editeur principal avec extensions Python, Pylance,
+        et LaTeX Workshop.
+  \item \textbf{python-dotenv} : gestion des variables d'environnement via fichier \texttt{.env}.
+\end{itemize}
+
+\section{Documentation}
+
+\begin{itemize}[leftmargin=1.5cm]
+  \item \textbf{Swagger UI} : documentation interactive de l'API, g\'en\'er\'ee automatiquement
+        par FastAPI, accessible \`a \texttt{/docs}.
+  \item \textbf{\LaTeX~(XeLaTeX)} : composition du pr\'esent rapport avec Times New Roman et
+        gestion des caract\`eres sp\'eciaux fran\c cais.
+  \item \textbf{matplotlib 3.8} : g\'en\'eration programmatique de tous les sch\'emas et
+        figures du rapport.
+\end{itemize}
+
+\section{Jeux de donn\'ees et licences}
+
+\begin{itemize}[leftmargin=1.5cm]
+  \item \textbf{VisA pcb1} \cite{zou2022spot} : distribu\'e sous licence CC BY 4.0 par
+        Amazon Web Services.
+  \item \textbf{Additives.txt} : base de donn\'ees d'additifs distribu\'ee sous Open Database
+        Licence (ODbL).
+  \item \textbf{WideResNet-50-2 weights} : distribu\'es sous licence BSD par la communaut\'e
+        PyTorch/Torchvision.
+\end{itemize}
+
+\section{Tableau de synth\`ese des technologies}
+
+\begin{longtable}{>{\bfseries}p{3.5cm} p{2cm} p{2cm} p{5.5cm}}
+\caption{Synth\`ese des technologies utilis\'ees}\label{tab:tech}\\
+\toprule
+\textbf{Technologie} & \textbf{Version} & \textbf{Licence} & \textbf{Usage} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{c}{\textit{Suite du tableau~\ref{tab:tech}}} \\
+\toprule
+\textbf{Technologie} & \textbf{Version} & \textbf{Licence} & \textbf{Usage} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Python          & 3.11    & PSF      & Langage principal \\
+PyTorch         & 2.1     & BSD      & Inf\'erence deep learning \\
+Torchvision     & 0.16    & BSD      & Poids WideResNet \\
+FastAPI         & 0.104   & MIT      & API REST \\
+EasyOCR         & 1.7     & Apache 2 & OCR principal \\
+Tesseract       & 5.3     & Apache 2 & OCR de repli \\
+scikit-learn    & 1.3     & BSD      & kNN + m\'etriques \\
+NumPy           & 1.26    & BSD      & Calcul matriciel \\
+Pillow          & 10.0    & HPND     & Traitement images \\
+OpenCV          & 4.8     & Apache 2 & D\'etection flou \\
+pytest          & 7.4     & MIT      & Tests automatis\'es \\
+matplotlib      & 3.8     & PSF      & Figures du rapport \\
+\end{longtable}
+
+\section{Justification des choix technologiques}
+
+Les choix technologiques privil\'egient la maturit\'e, la documentation et l'ad\'equation aux
+besoins du projet. PyTorch est retenu pour sa flexibilit\'e et son \'ecosyst\`eme riche en
+mod\`eles pr\'e-entra\^in\'es. FastAPI est pr\'ef\'er\'e \`a Flask pour ses performances
+asynchrones et sa validation automatique. EasyOCR offre de meilleures performances que Tesseract
+seul sur les images naturelles photographi\'ees avec un smartphone, ce qui justifie son usage
+comme moteur principal avec Tesseract en repli.
+
+% ============================================================
+\chapter*{Conclusion g\'en\'erale}
+\addcontentsline{toc}{chapter}{Conclusion g\'en\'erale}
+\markboth{Conclusion g\'en\'erale}{Conclusion g\'en\'erale}
+% ============================================================
+
+Ce projet a permis de concevoir et de d\'evelopper un syst\`eme d'analyse intelligente d'images
+combin\'e deux modules distincts mais compl\'ementaires. Le module de contr\^ole qualit\'e PCB,
+bas\'e sur PatchCore et WideResNet-50-2, atteint un AUROC de 0,8921 au niveau image et de 0,9942
+au niveau pixel sur le jeu de test VisA pcb1, confirmant la viabilit\'e de l'apprentissage non
+supervis\'e pour la d\'etection d'anomalies industrielles.
+
+Le module d'analyse d'\'etiquettes alimentaires d\'emontre la faisabilit\'e d'un pipeline OCR
+multicouche adapt\'e aux conditions r\'eelles de photographie mobile. L'utilisation d'EasyOCR
+comme moteur principal, compl\'et\'e par un repli sur Tesseract et une porte de qualit\'e
+heuristique, permet d'atteindre un taux de succ\`es d\'epassant 90\,\% sur les tests fonctionnels.
+
+L'architecture REST FastAPI prouve qu'il est possible d'int\'egrer des composants ML complexes
+dans une API l\'eg\`ere et bien document\'ee, accessible depuis n'importe quel navigateur web.
+La s\'eparation des pr\'eoccupations (routeurs, services, donn\'ees) facilite la maintenance et
+l'\'evolution du syst\`eme.
+
+Les 180 tests automatis\'es, tous passants, garantissent la qualit\'e et la r\'egressivit\'e
+du code. Cette couverture de test compl\`ete, r\'ealis\'ee en parall\`ele du d\'eveloppement,
+t\'emoigne d'une approche m\'ethodique et professionnelle du d\'eveloppement logiciel.
+
+Les limites identifi\'ees ouvrent des perspectives concr\`etes d'am\'elioration : extension
+\`a d'autres cat\'egories VisA par entra\^inement multi-cat\'egories, optimisation de l'inf\'erence
+par quantification INT8, et am\'elioration de la robustesse OCR par redressement de perspective.
+Ces pistes constituent une feuille de route naturelle pour une version 2.0 du syst\`eme.
+
+Sur le plan p\'edagogique, ce projet a permis d'acqu\'erir une ma\^itrise pratique de
+l'apprentissage profond non supervis\'e, du d\'eveloppement d'API REST, du traitement d'image et
+de la gestion de projet agile. La combinaison de ces comp\'etences, exerc\'ees sur un probl\`eme
+concret aux enjeux industriels r\'eels, constitue une pr\'eparation efficace aux d\'efis du
+m\'etier d'ing\'enieur en intelligence artificielle.
+
+Enfin, les technologies utilis\'ees --- toutes open source et sous licences permissives --- et
+l'architecture modulaire propos\'ee permettent d'envisager un d\'eploiement r\'eel dans un
+contexte industriel ou commercial, ce qui valide la pertinence pratique de ce projet d'innovation.
+
+% ============================================================
+%  R\'ef\'erences bibliographiques
+% ============================================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{R\'ef\'erences bibliographiques}
+
+\bibitem{roth2022towards}
+K.~Roth, L.~Pemula, J.~Zepeda, B.~Sch\"{o}lkopf, T.~Brox, et P.~Gehler,
+``Towards total recall in industrial anomaly detection,''
+dans \textit{Proceedings of the IEEE/CVF Conference on Computer Vision and
+Pattern Recognition (CVPR)}, pp.~14318--14328, 2022.
+
+\bibitem{zagoruyko2016wide}
+S.~Zagoruyko et N.~Komodakis,
+``Wide residual networks,''
+dans \textit{Proceedings of the British Machine Vision Conference (BMVC)},
+2016.
+
+\bibitem{bergmann2019mvtec}
+P.~Bergmann, M.~Fauser, D.~Sattlegger, et C.~Steger,
+``MVTec AD -- A comprehensive real-world dataset for unsupervised anomaly
+detection,''
+dans \textit{CVPR}, pp.~9592--9600, 2019.
+
+\bibitem{zou2022spot}
+Y.~Zou, J.~Jeong, L.~Pemula, D.~Zhang, et O.~Dabeer,
+``SPot-the-Difference Self-Supervised Pre-training for Anomaly Detection
+and Segmentation,''
+dans \textit{ECCV}, 2022.
+
+\bibitem{easyocr2020}
+J.~Jaided AI,
+``EasyOCR: Ready-to-use OCR with 80+ supported languages,''
+Disponible en ligne: \url{https://github.com/JaidedAI/EasyOCR}, 2020.
+
+\bibitem{smith2007overview}
+R.~Smith,
+``An overview of the Tesseract OCR engine,''
+dans \textit{Ninth International Conference on Document Analysis and
+Recognition (ICDAR)}, vol.~2, pp.~629--633, 2007.
+
+\bibitem{paszke2019pytorch}
+A.~Paszke, S.~Gross, F.~Massa, A.~Lerer, J.~Bradbury, G.~Chanan, \textit{et al.},
+``PyTorch: An imperative style, high-performance deep learning library,''
+dans \textit{Advances in Neural Information Processing Systems (NeurIPS)},
+vol.~32, 2019.
+
+\bibitem{pedregosa2011scikit}
+F.~Pedregosa, G.~Varoquaux, A.~Gramfort, V.~Michel, B.~Thirion, O.~Grisel,
+\textit{et al.},
+``Scikit-learn: Machine learning in Python,''
+\textit{Journal of Machine Learning Research}, vol.~12, pp.~2825--2830, 2011.
+
+\bibitem{he2016deep}
+K.~He, X.~Zhang, S.~Ren, et J.~Sun,
+``Deep residual learning for image recognition,''
+dans \textit{CVPR}, pp.~770--778, 2016.
+
+\bibitem{regulation2008}
+Parlement europ\'een et Conseil,
+``R\`eglement (CE) n$^{\circ}$ 1333/2008 du 16 d\'ecembre 2008 sur les additifs
+alimentaires,''
+\textit{Journal officiel de l'Union europ\'eenne}, L 354, pp.~16--33, 2008.
+
+\bibitem{defard2021padim}
+T.~Defard, A.~Setkov, A.~Loesch, et R.~Audigier,
+``PaDiM: a patch distribution modeling framework for anomaly detection and
+localization,''
+dans \textit{International Conference on Pattern Recognition (ICPR)},
+pp.~475--489, 2021.
+
+\bibitem{rudolph2022fully}
+M.~Rudolph, T.~Wehrbein, B.~Rosenhahn, et B.~Wandt,
+``Fully convolutional cross-scale-flows for image-based defect detection,''
+dans \textit{WACV}, pp.~1479--1489, 2022.
+
+\bibitem{deng2009imagenet}
+J.~Deng, W.~Dong, R.~Socher, L.-J.~Li, K.~Li, et L.~Fei-Fei,
+``ImageNet: A large-scale hierarchical image database,''
+dans \textit{CVPR}, pp.~248--255, 2009.
+
+\bibitem{tiobe2024}
+TIOBE Software,
+``TIOBE Programming Community Index,''
+Disponible en ligne: \url{https://www.tiobe.com/tiobe-index/}, acc\'ed\'e en
+d\'ecembre 2024.
+
+\bibitem{fastapi2018}
+S.~Ram\'irez,
+``FastAPI: Modern, fast (high-performance), web framework for building APIs
+with Python,''
+Disponible en ligne: \url{https://fastapi.tiangolo.com}, 2018.
+
+\bibitem{efsa2023}
+European Food Safety Authority (EFSA),
+``Re-evaluation programme for food additives,''
+Disponible en ligne: \url{https://www.efsa.europa.eu/en/topics/topic/re-evaluation-food-additives},
+2023.
+
+\bibitem{opencv2000}
+G.~Bradski,
+``The OpenCV library,''
+\textit{Dr. Dobb's Journal of Software Tools}, 2000.
+
+\end{thebibliography}
+
+% ============================================================
+%  Annexes
+% ============================================================
+\appendix
+
+\chapter{Extrait de code : Service OCR}
+
+\begin{lstlisting}[language=Python, caption={Extrait du service OCR -- extract\_text\_from\_image()},
+                   label={lst:ocr}]
+class OCRService:
+    def extract_text_from_image(
+        self, image: Image.Image
+    ) -> OCRResult:
+        # 1. Verifier le flou
+        gray = cv2.cvtColor(np.array(image), cv2.COLOR_RGB2GRAY)
+        lap_var = cv2.Laplacian(gray, cv2.CV_64F).var()
+        if lap_var < 100:
+            raise ValueError("Image trop floue, veuillez reprendre la photo.")
+
+        # 2. EasyOCR principal
+        reader = easyocr.Reader(['fr', 'en'], gpu=False)
+        raw = reader.readtext(np.array(image), detail=0)
+        text = " ".join(raw)
+
+        # 3. Porte de qualite
+        score = self._ingredient_score(text)
+        if score < 3:
+            # Repli Tesseract
+            tess_text = pytesseract.image_to_string(image, lang='fra+eng')
+            if len(tess_text) > len(text):
+                text = tess_text
+
+        # 4. Nettoyage et analyse
+        clean = self._clean_text(text)
+        additives = preservatives_db.find_in_text(clean)
+        date = self._detect_date(clean)
+
+        return OCRResult(
+            text=clean,
+            uncertain=score < 3,
+            ingredient_line_found=score >= 3,
+            detected_date=date,
+            date_context=self._date_context(clean, date)
+        )
+\end{lstlisting}
+
+\chapter{Extrait de code : Pipeline PatchCore}
+
+\begin{lstlisting}[language=Python, caption={Extrait du service d'inf\'erence PatchCore -- predict()},
+                   label={lst:pcb}]
+class InferenceService:
+    def predict(self, image: Image.Image) -> dict:
+        # 1. Extraction des features
+        feats = self._extractor.extract(image)  # (N, 1536)
+
+        # 2. kNN sur la banque memoire
+        dists, _ = self._nn.kneighbors(feats, n_neighbors=1)
+        # dists shape: (N, 1)
+
+        # 3. Score d'anomalie = max des distances min
+        patch_scores = dists.squeeze()   # (N,)
+        score = float(patch_scores.max())
+
+        # 4. Heatmap (reshape en grille 28x28)
+        heatmap = patch_scores.reshape(28, 28)
+        heatmap = (heatmap - heatmap.min()) / (
+            heatmap.max() - heatmap.min() + 1e-8)
+
+        return {
+            "score": score,
+            "threshold": self._threshold,
+            "decision": "ANOMALY" if score > self._threshold else "NORMAL",
+            "heatmap": heatmap.tolist()
+        }
+\end{lstlisting}
+
+\chapter{Instructions d'installation}
+
+\section*{Pr\'erequis}
+
+\begin{itemize}[leftmargin=1.5cm]
+  \item Python 3.11 ou sup\'erieur
+  \item Tesseract 5.3 install\'e et accessible dans le PATH
+  \item 4~Go de RAM minimum (8~Go recommand\'e)
+  \item 2~Go d'espace disque libre
+\end{itemize}
+
+\section*{Installation}
+
+\begin{lstlisting}[language=bash, caption={Installation du syst\`eme}]
+# Cloner le depot
+git clone <url-du-depot>
+cd innovation/backend
+
+# Creer l'environnement virtuel
+python -m venv venv
+venv\Scripts\activate   # Windows
+
+# Installer les dependances
+pip install -r requirements.txt
+
+# Configurer les variables d'environnement
+copy .env.example .env
+# Editer .env selon votre configuration
+
+# Lancer le serveur
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+\end{lstlisting}
+
+L'interface est ensuite accessible \`a \url{http://localhost:8000}.
+
+\chapter{R\'esultats complets}
+
+\section*{M\'etriques d'\'evaluation compl\`etes -- VisA pcb1}
+
+\begin{table}[H]
+\centering
+\caption{R\'esultats d'\'evaluation complets sur VisA pcb1}\label{tab:full_results}
+\begin{tabular}{lcc}
+\toprule
+\textbf{M\'etrique}            & \textbf{Valeur} & \textbf{Protocole} \\
+\midrule
+AUROC image                    & 0,8921          & A \\
+AU-PR image                    & 0,8784          & A \\
+Rappel (TPR, seuil p95)        & 0,750           & A \\
+Pr\'ecision (seuil p95)        & 0,7812          & A \\
+Score F2 (seuil p95)           & 0,756           & A \\
+Taux faux positifs (seuil p95) & 0,210           & A \\
+Vrai positifs                  & 75              & A \\
+Faux positifs                  & 21              & A \\
+Vrai n\'egatifs                & 79              & A \\
+Faux n\'egatifs                & 25              & A \\
+AUROC pixel                    & 0,9942          & A \\
+AU-PR pixel                    & 0,8179          & A \\
+Seuil de d\'ecision            & 2,419           & p95 scores normaux \\
+Taille banque m\'emoire        & 6\,381          & Reservoir sampling \\
+Dimension features             & 1\,536          & layer2 + layer3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

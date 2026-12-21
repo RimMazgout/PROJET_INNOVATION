@@ -1,0 +1,25 @@
+\babel@toc {french}{}\relax 
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {1.1}{\ignorespaces Diagramme de Gantt -- Planification des phases du projet}}{14}{figure.caption.8}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Architecture g\'en\'erale du syst\`eme \`a double module}}{18}{figure.caption.9}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Pipeline PatchCore complet -- Module PCB}}{19}{figure.caption.10}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Pipeline OCR multicouche -- Module alimentaire}}{20}{figure.caption.11}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Courbe ROC et distribution des scores -- Module PCB (VisA pcb1)}}{22}{figure.caption.12}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Matrice de confusion -- Module PCB (seuil p95 = 2,419)}}{23}{figure.caption.13}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Rappel par type de d\'efaut -- VisA pcb1}}{24}{figure.caption.15}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Analyse de l'\'etiquette A\"icha -- r\'esultats OCR et d\'etection d'additifs}}{24}{figure.caption.16}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Interface d'inspection PCB -- maquette repr\'esentative}}{26}{figure.caption.17}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Interface d'analyse alimentaire -- maquette repr\'esentative}}{27}{figure.caption.18}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Architecture technique du backend FastAPI}}{28}{figure.caption.19}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Diagramme de cas d'utilisation UML}}{29}{figure.caption.20}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Diagramme de classes UML -- composants principaux}}{29}{figure.caption.21}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Diagramme de s\'equence -- analyse d'\'etiquette alimentaire}}{30}{figure.caption.22}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }

@@ -1,0 +1,62 @@
+﻿Nombre de pages: 40
+
+57 depassement(s) potentiel(s) detecte(s):
+  Page 35 [texte] x0=70.9 x1=528.8 (limite droite=524.4) : [15] EFSA, “Re-evaluation programme for food additives,” htt
+  Page 36 [texte] x0=70.9 x1=528.8 (limite droite=524.4) : [17] TIOBE Software, “TIOBE Programming Community Index,” ht
+  Page 37 [texte] x0=62.2 x1=187.1 (limite droite=524.4) : 1 classOCRService:
+  Page 37 [texte] x0=62.2 x1=290.2 (limite droite=524.4) : 2defextract_text_from_image (
+  Page 37 [texte] x0=62.2 x1=289.8 (limite droite=524.4) : 3self , image: Image.Image
+  Page 37 [texte] x0=62.2 x1=200.9 (limite droite=524.4) : 4) -> OCRResult:
+  Page 37 [texte] x0=62.2 x1=269.3 (limite droite=524.4) : 5# 1. Verifier le flou
+  Page 37 [texte] x0=62.2 x1=510.2 (limite droite=524.4) : 6gray = cv2.cvtColor(np.array(image), cv2. COLOR_RGB2GRAY )
+  Page 37 [texte] x0=62.2 x1=448.1 (limite droite=524.4) : 7lap_var = cv2.Laplacian(gray , cv2.CV_64F).var()
+  Page 37 [texte] x0=62.2 x1=241.8 (limite droite=524.4) : 8if lap_var < 100:
+  Page 37 [texte] x0=62.2 x1=407.1 (limite droite=524.4) : 9raiseValueError("Image␣trop␣floue.")
+  Page 37 [texte] x0=58.6 x1=65.9 (limite droite=524.4) : 10
+  Page 37 [texte] x0=58.6 x1=276.0 (limite droite=524.4) : 11# 2. EasyOCRprincipal
+  Page 37 [texte] x0=58.6 x1=455.2 (limite droite=524.4) : 12reader = easyocr.Reader ([’fr’, ’en’], gpu=False)
+  Page 37 [texte] x0=58.6 x1=454.9 (limite droite=524.4) : 13raw = reader.readtext(np.array(image), detail =0)
+  Page 37 [texte] x0=58.6 x1=262.7 (limite droite=524.4) : 14text = "␣".join(raw)
+  Page 37 [texte] x0=58.6 x1=65.9 (limite droite=524.4) : 15
+  Page 37 [texte] x0=58.6 x1=269.2 (limite droite=524.4) : 16# 3. Porte de qualite
+  Page 37 [texte] x0=58.6 x1=372.7 (limite droite=524.4) : 17score = self. _ingredient_score (text)
+  Page 37 [texte] x0=58.6 x1=214.4 (limite droite=524.4) : 18if score < 3:
+  Page 37 [texte] x0=58.6 x1=468.9 (limite droite=524.4) : 19tess_text = pytesseract. image_to_string(image)
+  Page 37 [texte] x0=58.6 x1=358.9 (limite droite=524.4) : 20if len(tess_text) > len(text):
+  Page 37 [texte] x0=58.6 x1=289.8 (limite droite=524.4) : 21text = tess_text
+  Page 37 [texte] x0=58.6 x1=65.9 (limite droite=524.4) : 22
+  Page 37 [texte] x0=58.6 x1=331.5 (limite droite=524.4) : 23clean = self._clean_text(text)
+  Page 37 [texte] x0=58.6 x1=455.2 (limite droite=524.4) : 24additives = preservatives_db .find_in_text(clean)
+  Page 37 [texte] x0=58.6 x1=338.3 (limite droite=524.4) : 25date = self. _detect_date(clean)
+  Page 37 [texte] x0=58.6 x1=65.9 (limite droite=524.4) : 26
+  Page 37 [texte] x0=58.6 x1=242.1 (limite droite=524.4) : 27returnOCRResult(
+  Page 37 [texte] x0=58.6 x1=228.4 (limite droite=524.4) : 28text=clean ,
+  Page 37 [texte] x0=58.6 x1=290.2 (limite droite=524.4) : 29uncertain=score < 3,
+  Page 37 [texte] x0=58.6 x1=379.6 (limite droite=524.4) : 30ingredient_line_found =score>= 3,
+  Page 37 [texte] x0=58.6 x1=283.3 (limite droite=524.4) : 31detected_date =date ,
+  Page 37 [texte] x0=58.6 x1=132.1 (limite droite=524.4) : 32)
+  Page 38 [texte] x0=62.2 x1=228.4 (limite droite=524.4) : 1 classInferenceService :
+  Page 38 [texte] x0=62.2 x1=413.9 (limite droite=524.4) : 2defpredict(self , image: Image.Image) -> dict:
+  Page 38 [texte] x0=62.2 x1=475.4 (limite droite=524.4) : 3feats = self._extractor.extract(image)# (N, 1536)
+  Page 38 [texte] x0=62.2 x1=482.4 (limite droite=524.4) : 4dists , _ = self._nn.kneighbors(feats , n_neighbors =1)
+  Page 38 [texte] x0=62.2 x1=386.3 (limite droite=524.4) : 5patch_scores = dists.squeeze ()# (N,)
+  Page 38 [texte] x0=62.2 x1=352.1 (limite droite=524.4) : 6score = float( patch_scores.max())
+  Page 38 [texte] x0=62.2 x1=386.2 (limite droite=524.4) : 7heatmap = patch_scores.reshape (28, 28)
+  Page 38 [texte] x0=62.2 x1=393.3 (limite droite=524.4) : 8heatmap = (heatmap - heatmap.min()) / (
+  Page 38 [texte] x0=62.2 x1=406.8 (limite droite=524.4) : 9heatmap.max() - heatmap.min() + 1e-8)
+  Page 38 [texte] x0=58.6 x1=180.3 (limite droite=524.4) : 10return {
+  Page 38 [texte] x0=58.6 x1=255.9 (limite droite=524.4) : 11"score": score ,
+  Page 38 [texte] x0=58.6 x1=352.1 (limite droite=524.4) : 12"threshold": self._threshold ,
+  Page 38 [texte] x0=58.6 x1=482.2 (limite droite=524.4) : 13"decision": "ANOMALY" if score > self._threshold
+  Page 38 [texte] x0=58.6 x1=331.7 (limite droite=524.4) : 14else "NORMAL",
+  Page 38 [texte] x0=58.6 x1=338.1 (limite droite=524.4) : 15"heatmap": heatmap.tolist ()
+  Page 38 [texte] x0=58.6 x1=132.1 (limite droite=524.4) : 16}
+  Page 39 [texte] x0=62.2 x1=235.2 (limite droite=524.4) : 1 git clone <url -du -depot >
+  Page 39 [texte] x0=62.2 x1=214.2 (limite droite=524.4) : 2 cd innovation/backend
+  Page 39 [texte] x0=62.2 x1=200.5 (limite droite=524.4) : 3 python -m venv venv
+  Page 39 [texte] x0=62.2 x1=214.2 (limite droite=524.4) : 4 venv\Scripts\activate
+  Page 39 [texte] x0=62.2 x1=283.1 (limite droite=524.4) : 5 pipinstall -r requirements.txt
+  Page 39 [texte] x0=62.2 x1=221.2 (limite droite=524.4) : 6 copy .env.example .env
+  Page 39 [texte] x0=62.2 x1=454.8 (limite droite=524.4) : 7 uvicornapp.main:app --host0.0.0.0--port 8000 --reload
+
+Rendu termine dans pdf_pages

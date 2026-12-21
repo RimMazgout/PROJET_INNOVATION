@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Analyse produit alimentaire</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',system-ui,sans-serif;background:#0f172a;color:#e2e8f0;
+         min-height:100vh;display:flex;flex-direction:column;align-items:center;
+         padding:1.25rem 1rem 4rem}
+    header{text-align:center;margin-bottom:1rem}
+    header h1{font-size:1.5rem;font-weight:700;color:#34d399}
+    header p{font-size:.82rem;color:#94a3b8;margin-top:.25rem}
+    nav a{color:#38bdf8;font-size:.8rem;text-decoration:none;margin:0 .4rem}
+    nav{margin-bottom:1rem}
+    .banner{background:#1e293b;border:1px solid #334155;border-left:4px solid #f59e0b;
+            border-radius:8px;padding:.65rem 1rem;font-size:.76rem;color:#cbd5e1;
+            max-width:680px;width:100%;margin-bottom:1rem;line-height:1.6}
+    .card{background:#1e293b;border:1px solid #334155;border-radius:12px;
+          padding:1.25rem;max-width:680px;width:100%;margin-bottom:1rem}
+    .card h2{font-size:.95rem;font-weight:700;color:#38bdf8;margin-bottom:.85rem}
+    .capture-area{display:flex;gap:.6rem;margin-bottom:.85rem;flex-wrap:wrap}
+    .capture-col{flex:1;min-width:140px}
+    .file-btn{display:flex;align-items:center;justify-content:center;gap:.4rem;
+              padding:.7rem;background:#0f172a;border:1px dashed #334155;
+              border-radius:10px;color:#94a3b8;cursor:pointer;font-size:.85rem;
+              text-align:center;transition:all .15s;min-height:60px}
+    .file-btn:hover{border-color:#34d399;color:#34d399}
+    input[type=file]{display:none}
+    .cam-btn{display:flex;align-items:center;justify-content:center;gap:.4rem;
+             padding:.7rem;background:#0f172a;border:1px solid #334155;
+             border-radius:10px;color:#38bdf8;cursor:pointer;font-size:.85rem;
+             text-align:center;min-height:60px;width:100%;transition:all .15s}
+    .cam-btn:hover{border-color:#38bdf8}
+    .preview-wrap{position:relative;margin-top:.5rem;text-align:center}
+    .preview-wrap img{max-width:100%;max-height:240px;border-radius:8px;
+                      border:1px solid #334155;display:none;object-fit:contain}
+    .btn-analyze{margin-top:1rem;width:100%;padding:.75rem;background:#059669;color:#fff;
+                 border:none;border-radius:8px;font-size:1rem;font-weight:700;
+                 cursor:pointer;transition:background .15s}
+    .btn-analyze:hover{background:#047857}
+    .btn-analyze:disabled{background:#334155;cursor:not-allowed}
+    #status{margin-top:.5rem;font-size:.8rem;color:#64748b;text-align:center}
+    .err-box{background:#450a0a;border:1px solid #991b1b;border-radius:8px;
+             padding:.6rem .9rem;color:#fca5a5;font-size:.82rem;margin-top:.6rem;display:none}
+
+    /* ── Camera modal ── */
+    #cam-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);
+               z-index:1000;align-items:center;justify-content:center;
+               flex-direction:column;gap:.75rem}
+    #cam-modal.open{display:flex}
+    #cam-video{border-radius:8px;max-width:92vw;max-height:62vh}
+    .cam-snap{padding:.65rem 1.5rem;background:#34d399;color:#0f172a;border:none;
+              border-radius:8px;font-size:.95rem;font-weight:700;cursor:pointer}
+    .cam-close{padding:.4rem 1rem;background:#334155;color:#e2e8f0;border:none;
+               border-radius:8px;cursor:pointer;font-size:.82rem}
+    #cam-err{color:#fca5a5;font-size:.8rem;display:none;text-align:center;max-width:80vw}
+    #cam-canvas{display:none}
+
+    /* ── Results ── */
+    #results{display:none;max-width:680px;width:100%}
+
+    /* ── Uncertainty warning (prominent) ── */
+    .uncertain-block{background:#1c0a00;border:2px solid #c2410c;border-radius:10px;
+                     padding:1rem 1.1rem;margin-bottom:1rem}
+    .uncertain-block .title{font-size:.95rem;font-weight:700;color:#fb923c;
+                            margin-bottom:.5rem}
+    .uncertain-block .body{font-size:.82rem;color:#fed7aa;line-height:1.6}
+    .btn-retake{margin-top:.75rem;padding:.6rem 1.2rem;background:#c2410c;color:#fff;
+                border:none;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:600}
+    .btn-retake:hover{background:#9a3412}
+
+    /* ── Manual text correction (shown when OCR uncertain) ── */
+    .manual-entry{margin-top:.85rem;background:#0f172a;border:1px dashed #475569;
+                  border-radius:8px;padding:.85rem 1rem}
+    .manual-entry label{font-size:.8rem;font-weight:600;color:#94a3b8;display:block;margin-bottom:.4rem}
+    .manual-entry textarea{width:100%;min-height:80px;padding:.6rem;background:#0a0f1a;
+                           border:1px solid #334155;border-radius:6px;color:#e2e8f0;
+                           font-size:.82rem;resize:vertical;font-family:monospace}
+    .manual-entry textarea:focus{outline:none;border-color:#34d399}
+    .btn-analyze-manual{margin-top:.6rem;width:100%;padding:.6rem;background:#0369a1;
+                        color:#fff;border:none;border-radius:8px;font-size:.88rem;
+                        font-weight:600;cursor:pointer}
+    .btn-analyze-manual:hover{background:#0284c7}
+
+    /* ── OCR text box ── */
+    .ocr-box{background:#0f172a;border:1px solid #334155;border-radius:8px;
+             padding:.75rem 1rem;margin-bottom:.85rem}
+    .ocr-box .lbl{font-size:.7rem;text-transform:uppercase;color:#64748b;
+                  letter-spacing:.05em;margin-bottom:.35rem}
+    .ocr-extracted{font-size:.8rem;color:#94a3b8;white-space:pre-wrap;line-height:1.5;
+                   max-height:120px;overflow-y:auto;border:1px solid #1e293b;
+                   border-radius:5px;padding:.5rem;background:#0a0f1a;font-family:monospace}
+
+    /* ── Date confirmation card ── */
+    .date-confirm-card{background:#1e3a5f;border:1px solid #1d4ed8;border-radius:8px;
+                       padding:.85rem 1rem;margin-bottom:.85rem}
+    .date-confirm-card .dct{font-size:.9rem;font-weight:700;color:#93c5fd;margin-bottom:.5rem}
+    .date-confirm-card .dcb{font-size:.8rem;color:#bfdbfe;line-height:1.5;margin-bottom:.6rem}
+    .date-confirm-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
+    .date-confirm-row input[type=text]{flex:1;min-width:110px;padding:.45rem .6rem;
+      background:#0f172a;border:1px solid #334155;border-radius:6px;
+      color:#e2e8f0;font-size:.82rem}
+    .date-confirm-row select{padding:.45rem .6rem;background:#0f172a;border:1px solid #334155;
+      border-radius:6px;color:#e2e8f0;font-size:.82rem}
+    .btn-check-date{padding:.45rem 1rem;background:#1d4ed8;color:#fff;border:none;
+                    border-radius:6px;font-size:.82rem;font-weight:600;cursor:pointer}
+    .btn-check-date:hover{background:#1e40af}
+    #date-result-inline{margin-top:.6rem}
+
+    /* ── Date result ── */
+    .date-result{border-radius:8px;padding:.75rem 1rem;margin-bottom:.85rem;
+                 border:1px solid #334155}
+    .date-result.ok{border-left:4px solid #34d399}
+    .date-result.expired-dlc{border-left:4px solid #ef4444}
+    .date-result.expired-ddm{border-left:4px solid #f59e0b}
+    .date-result.unknown-date{border-left:4px solid #64748b}
+    .date-result .ds{font-size:.95rem;font-weight:700;margin:.15rem 0}
+    .date-result .de{font-size:.78rem;color:#94a3b8;line-height:1.5;margin-top:.35rem}
+    .date-result a{font-size:.73rem;color:#38bdf8;text-decoration:none;
+                   margin-top:.4rem;display:inline-block}
+
+    /* ── Additive cards ── */
+    .acard{background:#0f172a;border:1px solid #334155;border-left:4px solid #34d399;
+           border-radius:8px;padding:.85rem 1rem;margin-bottom:.75rem}
+    .acard.neg{border-left-color:#f59e0b}
+    .acard.amb{border-left-color:#a78bfa}
+    .acard.unk{border-left-color:#818cf8}
+    .acard h3{font-size:.9rem;font-weight:700;color:#34d399;margin-bottom:.4rem}
+    .acard.neg h3,.acard.amb h3{color:#fbbf24}
+    .acard.unk h3{color:#a5b4fc}
+    .badge{display:inline-block;border-radius:4px;padding:.08rem .4rem;
+           font-size:.7rem;font-weight:700;margin-right:.25rem}
+    .bc{background:#064e3b;color:#6ee7b7}
+    .bn{background:#78350f;color:#fde68a}
+    .ba{background:#4c1d95;color:#ddd6fe}
+    .bu{background:#1e1b4b;color:#a5b4fc}
+    .wbox{font-size:.76rem;border-radius:5px;padding:.35rem .6rem;margin-bottom:.45rem}
+    .wneg{background:#78350f;color:#fde68a}
+    .wamb{background:#4c1d95;color:#ddd6fe}
+    .wunk{background:#1e1b4b;color:#a5b4fc}
+    .il{font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:#64748b}
+    .iv{font-size:.8rem;color:#cbd5e1;margin-top:.08rem;line-height:1.5}
+    .src{font-size:.74rem;color:#38bdf8;text-decoration:none;
+         margin-top:.5rem;display:inline-block}
+    .src:hover{text-decoration:underline}
+    .attrib{font-size:.65rem;color:#475569;margin-top:.35rem}
+    .not-found{background:#1e293b;border:1px solid #334155;border-radius:8px;
+               padding:.85rem 1rem;font-size:.82rem;color:#94a3b8}
+    .footer-disc{max-width:680px;width:100%;font-size:.7rem;color:#475569;
+                 line-height:1.6;margin-top:1.1rem;padding-top:.75rem;
+                 border-top:1px solid #1e293b}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Analyse produit alimentaire</h1>
+  <p>Photo de l'étiquette → lecture automatique → additifs et date</p>
+</header>
+<nav>
+  <a href="/ui/">Inspection PCB</a>
+  <a href="/ui/ingredients.html">Analyse alimentaire</a>
+  <a href="/docs" target="_blank">API</a>
+</nav>
+
+<div class="banner">
+  <strong>Limites :</strong> L'OCR est approximatif sur fond coloré ou courbe.
+  Si la lecture est incertaine, vous pouvez corriger le texte ou reprendre la photo.
+  Cette application ne conclut jamais qu'un produit est sûr ou dangereux.
+</div>
+
+<!-- ═══ CARTE PRINCIPALE ═══════════════════════════════════════════════ -->
+<div class="card">
+  <h2>📷 Photo de la liste d'ingrédients</h2>
+  <div class="capture-area">
+    <div class="capture-col">
+      <label class="file-btn" for="ing-file">
+        <span style="font-size:1.3rem">📂</span><span>Importer une image</span>
+      </label>
+      <input type="file" id="ing-file" accept="image/*">
+    </div>
+    <div class="capture-col">
+      <button class="cam-btn" onclick="openCamera()">
+        <span style="font-size:1.3rem">📷</span><span>Prendre une photo</span>
+      </button>
+    </div>
+  </div>
+  <div class="preview-wrap">
+    <img id="ing-preview" alt="aperçu">
+  </div>
+  <button class="btn-analyze" id="analyze-btn" onclick="analyze()">
+    🔍 Analyser l'étiquette
+  </button>
+  <div id="status"></div>
+  <div class="err-box" id="err-box"></div>
+</div>
+
+<!-- ═══ RÉSULTATS ══════════════════════════════════════════════════════ -->
+<div id="results">
+
+  <!-- Uncertainty block (shown prominently when OCR is uncertain) -->
+  <div id="uncertain-block" class="uncertain-block" style="display:none">
+    <div class="title">⚠ Lecture incertaine — résultats incomplets</div>
+    <div class="body" id="uncertain-body"></div>
+    <button class="btn-retake" onclick="resetForm()">📷 Reprendre une photo</button>
+    <!-- Manual text entry as fallback -->
+    <div class="manual-entry" id="manual-entry">
+      <label for="manual-text">
+        Ou corrigez / saisissez le texte des ingrédients :
+      </label>
+      <textarea id="manual-text" placeholder="framboises, sucre, eau, acide citrique, pectine de fruits…"></textarea>
+      <button class="btn-analyze-manual" onclick="analyzeManual()">
+        Analyser ce texte
+      </button>
+    </div>
+  </div>
+
+  <!-- OCR text box -->
+  <div id="ocr-wrap"></div>
+
+  <!-- Date confirmation (shown when date is detected or user wants to check a date) -->
+  <div class="date-confirm-card" id="date-confirm" style="display:none">
+    <div class="dct">📅 Vérification de la date</div>
+    <div class="dcb" id="date-confirm-body">
+      Une date a été détectée. Confirmez sa valeur et son type avant d'effectuer la vérification.
+    </div>
+    <div class="date-confirm-row">
+      <input type="text" id="date-val" placeholder="JJ/MM/AAAA ou MM/AAAA">
+      <select id="date-type">
+        <option value="UNKNOWN">— Type à confirmer —</option>
+        <option value="DLC">DLC — « à consommer jusqu'au »</option>
+        <option value="DDM">DDM — « à consommer de préférence avant »</option>
+      </select>
+      <button class="btn-check-date" onclick="checkDate()">Vérifier</button>
+    </div>
+    <div id="date-result-inline"></div>
+  </div>
+
+  <!-- Additive cards -->
+  <div id="additives-wrap"></div>
+  <div id="not-found-wrap"></div>
+  <div class="footer-disc" id="footer-disc"></div>
+</div>
+
+<!-- ═══ CAMERA MODAL ════════════════════════════════════════════════════ -->
+<div id="cam-modal">
+  <video id="cam-video" autoplay playsinline></video>
+  <canvas id="cam-canvas"></canvas>
+  <button class="cam-snap" onclick="snapPhoto()">📸 Capturer</button>
+  <button class="cam-close" onclick="closeCamera()">Annuler</button>
+  <p id="cam-err"></p>
+</div>
+
+<script>
+const API = 'http://127.0.0.1:8000';
+let _camStream = null, _ingBlob = null;
+let _lastOcrResult = null;   // kept for manual re-analysis
+
+// ── File input → preview ──────────────────────────────────────────────
+document.getElementById('ing-file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  _ingBlob = f;
+  const img = document.getElementById('ing-preview');
+  img.src = URL.createObjectURL(f); img.style.display = 'block';
+});
+
+// ── Camera ────────────────────────────────────────────────────────────
+function openCamera() {
+  const modal = document.getElementById('cam-modal');
+  const errEl = document.getElementById('cam-err');
+  errEl.style.display = 'none'; errEl.textContent = '';
+  modal.classList.add('open');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    errEl.textContent = "Accès caméra non disponible (HTTPS requis).";
+    errEl.style.display = 'block'; return;
+  }
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})
+    .then(s => { _camStream = s; document.getElementById('cam-video').srcObject = s; })
+    .catch(err => {
+      const m = {NotAllowedError:"Accès caméra refusé.", NotFoundError:"Aucune caméra détectée."};
+      errEl.textContent = m[err.name] || "Erreur : " + err.message;
+      errEl.style.display = 'block';
+    });
+}
+function snapPhoto() {
+  const v = document.getElementById('cam-video');
+  const c = document.getElementById('cam-canvas');
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext('2d').drawImage(v, 0, 0);
+  c.toBlob(blob => {
+    _ingBlob = blob;
+    const img = document.getElementById('ing-preview');
+    img.src = URL.createObjectURL(blob); img.style.display = 'block';
+  }, 'image/jpeg', 0.92);
+  closeCamera();
+}
+function closeCamera() {
+  if (_camStream) { _camStream.getTracks().forEach(t => t.stop()); _camStream = null; }
+  document.getElementById('cam-modal').classList.remove('open');
+}
+
+// ── Reset form ────────────────────────────────────────────────────────
+function resetForm() {
+  _ingBlob = null; _lastOcrResult = null;
+  document.getElementById('ing-preview').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('manual-text').value = '';
+  document.getElementById('err-box').style.display = 'none';
+  document.getElementById('status').textContent = '';
+  document.getElementById('analyze-btn').disabled = false;
+  // Clear file input
+  document.getElementById('ing-file').value = '';
+  window.scrollTo(0, 0);
+}
+
+// ── Main analysis (image) ─────────────────────────────────────────────
+async function analyze() {
+  if (!_ingBlob) { showErr("Importez ou photographiez d'abord l'étiquette."); return; }
+  const btn = document.getElementById('analyze-btn');
+  btn.disabled = true;
+  document.getElementById('status').textContent = 'Lecture OCR en cours…';
+  document.getElementById('err-box').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+
+  try {
+    const fd = new FormData();
+    fd.append('file', new File([_ingBlob], 'label.jpg', {type:'image/jpeg'}));
+    const r = await fetch(API + '/api/v1/ingredients/analyze', {method:'POST', body:fd});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'Erreur analyse');
+    _lastOcrResult = d;
+    renderResults(d);
+    document.getElementById('status').textContent = '';
+  } catch(err) { showErr('Erreur : ' + err.message); }
+  finally { btn.disabled = false; }
+}
+
+// ── Manual text analysis (fallback after uncertain OCR) ───────────────
+async function analyzeManual() {
+  const txt = document.getElementById('manual-text').value.trim();
+  if (!txt) { alert("Saisissez le texte des ingrédients."); return; }
+  document.getElementById('status').textContent = 'Analyse en cours…';
+
+  try {
+    const fd = new FormData();
+    fd.append('text', txt);
+    const r = await fetch(API + '/api/v1/ingredients/analyze', {method:'POST', body:fd});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'Erreur');
+    // Merge OCR text from previous result
+    if (_lastOcrResult) d.ocr_text = _lastOcrResult.ocr_text;
+    d.ocr_uncertain = false;   // manual text is always confirmed
+    renderResults(d);
+    document.getElementById('status').textContent = '';
+  } catch(err) { showErr('Erreur : ' + err.message); }
+}
+
+// ── Date check ────────────────────────────────────────────────────────
+async function checkDate() {
+  const val  = document.getElementById('date-val').value.trim();
+  const type = document.getElementById('date-type').value;
+  if (!val) { alert("Saisissez une date."); return; }
+  if (type === 'UNKNOWN') {
+    alert("Sélectionnez d'abord le type de date (DLC ou DDM) avant de vérifier.");
+    return;
+  }
+  try {
+    const r = await fetch(API + '/api/v1/date/check', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({raw_date:val, date_type:type})
+    });
+    const d = await r.json();
+    renderDateResult(d, 'date-result-inline');
+  } catch(err) { document.getElementById('date-result-inline').textContent = 'Erreur : ' + err.message; }
+}
+
+// ── Render results ────────────────────────────────────────────────────
+function renderResults(d) {
+  document.getElementById('results').style.display = 'block';
+
+  // 1. Uncertainty block — ALWAYS prominent when uncertain
+  const ubEl   = document.getElementById('uncertain-block');
+  const ubBody = document.getElementById('uncertain-body');
+  const manEnt = document.getElementById('manual-entry');
+
+  if (d.ocr_uncertain) {
+    ubEl.style.display   = 'block';
+    ubBody.textContent   = d.quality_note || "La lecture n'est pas fiable.";
+    if (d.ocr_text) {
+      document.getElementById('manual-text').value = d.ocr_text;
+    }
+    manEnt.style.display = 'block';
+  } else if (d.quality_note) {
+    // partial but not uncertain — show a softer warning (amber, not red)
+    ubEl.style.display   = 'block';
+    ubEl.style.borderColor = '#d97706';
+    ubEl.style.background  = '#1c1400';
+    ubEl.querySelector('.title').style.color = '#fbbf24';
+    ubEl.querySelector('.title').textContent = '⚠ Analyse potentiellement incomplète';
+    ubBody.textContent   = d.quality_note;
+    manEnt.style.display = 'block';    // offer manual correction even here
+    if (d.ocr_text) {
+      document.getElementById('manual-text').value = d.ocr_text;
+    }
+  } else {
+    ubEl.style.display   = 'none';
+    manEnt.style.display = 'none';
+  }
+
+  // 2. OCR text box (shown regardless — user should see what was read)
+  const ocrWrap = document.getElementById('ocr-wrap');
+  ocrWrap.innerHTML = '';
+  if (d.ocr_text) {
+    ocrWrap.innerHTML = `
+      <div class="ocr-box">
+        <div class="lbl">Texte extrait par OCR (${escHtml(d.ocr_method || '')})</div>
+        <div class="ocr-extracted">${escHtml(d.ocr_text)}</div>
+        <div style="font-size:.7rem;color:#64748b;margin-top:.3rem">
+          Ce texte peut contenir des erreurs de lecture. Vérifiez sur l'étiquette originale.
+        </div>
+      </div>`;
+  }
+
+  // 3. Date confirmation card
+  const dcCard = document.getElementById('date-confirm');
+  const dcBody = document.getElementById('date-confirm-body');
+  document.getElementById('date-result-inline').innerHTML = '';
+
+  if (d.detected_date) {
+    dcCard.style.display = 'block';
+    const ctxLabels = {
+      production: 'date de production détectée',
+      dlc:        'DLC possible détectée',
+      ddm:        'DDM possible détectée',
+      unknown:    'date détectée (type inconnu)'
+    };
+    const ctx = ctxLabels[d.date_context] || 'date détectée';
+    dcBody.innerHTML = (
+      `<strong>${ctx} : ${escHtml(d.detected_date)}</strong><br>` +
+      `Confirmez la valeur et le type avant toute vérification. ` +
+      `Une date de production n'est pas une DLC.`
+    );
+    document.getElementById('date-val').value = d.detected_date;
+    // Reset type to UNKNOWN so user must actively choose
+    document.getElementById('date-type').value = 'UNKNOWN';
+  } else {
+    // Always show date confirmation card so user can enter a date
+    dcCard.style.display = 'block';
+    dcBody.innerHTML = (
+      `Aucune date n'a été trouvée sur cette face. ` +
+      `Si la date est sur un autre côté (couvercle, fond), saisissez-la ci-dessous.`
+    );
+    document.getElementById('date-val').value = '';
+    document.getElementById('date-type').value = 'UNKNOWN';
+  }
+
+  // 4. Additives
+  const aWrap = document.getElementById('additives-wrap');
+  const nWrap = document.getElementById('not-found-wrap');
+  aWrap.innerHTML = ''; nWrap.innerHTML = '';
+
+  const adds = d.additives || [];
+  if (adds.length > 0) {
+    adds.forEach(a => {
+      const cls  = a.is_ambiguous ? 'acard amb' : a.is_negated ? 'acard neg' : a.is_unknown ? 'acard unk' : 'acard';
+      const bcls = a.is_unknown ? 'badge bu' : a.is_ambiguous ? 'badge ba' : a.is_negated ? 'badge bn' : 'badge bc';
+      const warn = a.ambiguity_warning
+        ? `<div class="wbox wamb"><strong>Ambiguïté :</strong> ${escHtml(a.ambiguity_warning)}</div>`
+        : a.negation_warning
+        ? `<div class="wbox wneg"><strong>Attention :</strong> ${escHtml(a.negation_warning)}</div>`
+        : a.is_unknown ? `<div class="wbox wunk">${escHtml(a.notes)}</div>` : '';
+      const rows = [
+        a.category   ? `<div class="il">Catégorie</div><div class="iv">${escHtml(a.category)}</div>` : '',
+        a.efsa_note  ? `<div class="il" style="margin-top:.4rem">Évaluation EFSA</div><div class="iv">${escHtml(a.efsa_note)}</div>` : '',
+        (!a.is_unknown && !a.efsa_note)
+          ? `<div class="il" style="margin-top:.4rem">Informations santé</div>
+             <div class="iv" style="color:#64748b">Pas de note EFSA vérifiée disponible pour ce code.</div>` : '',
+        a.notes && !a.is_unknown
+          ? `<div class="il" style="margin-top:.4rem">Limites</div><div class="iv">${escHtml(a.notes)}</div>` : '',
+      ].filter(Boolean).join('');
+      aWrap.innerHTML += `<div class="${cls}">
+        ${warn}
+        <h3><span class="${bcls}">${escHtml(a.code)}</span>${escHtml(a.display_name)}
+          <span style="font-size:.68rem;font-weight:400;color:#64748b;margin-left:.3rem">
+            lu : ${escHtml(a.matched_as)}</span></h3>
+        ${rows}
+        <a class="src" href="${escHtml(a.source_url)}" target="_blank" rel="noopener">
+          Source : ${escHtml(a.source_label)} ↗</a>
+        ${a.attribution ? `<div class="attrib">${escHtml(a.attribution)}</div>` : ''}
+      </div>`;
+    });
+  }
+
+  if (d.not_found) {
+    nWrap.innerHTML = `<div class="not-found">${escHtml(d.not_found)}</div>`;
+  }
+
+  if (d.disclaimer) {
+    document.getElementById('footer-disc').textContent = d.disclaimer;
+  }
+}
+
+function renderDateResult(d, containerId) {
+  const cls = !d.parsed_date || d.date_type === 'UNKNOWN' ? 'unknown-date'
+            : !d.is_expired ? 'ok'
+            : d.date_type === 'DLC' ? 'expired-dlc' : 'expired-ddm';
+  const icon = cls === 'ok' ? '✅' : cls === 'expired-dlc' ? '🚫' : cls === 'expired-ddm' ? '⚠️' : 'ℹ️';
+  document.getElementById(containerId).innerHTML = `
+    <div class="date-result ${cls}" style="margin-top:.6rem">
+      <div class="ds">${icon} ${escHtml(d.status_label)}</div>
+      <div class="de">${escHtml(d.explanation)}</div>
+      <a href="${escHtml(d.source_url)}" target="_blank" rel="noopener">
+        ${escHtml(d.source_label)} ↗</a>
+    </div>`;
+}
+
+function showErr(msg) {
+  const e = document.getElementById('err-box');
+  e.textContent = msg; e.style.display = 'block';
+  document.getElementById('status').textContent = '';
+  document.getElementById('analyze-btn').disabled = false;
+}
+
+function escHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                  .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+</script>
+</body>
+</html>

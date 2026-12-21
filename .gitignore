@@ -1,0 +1,100 @@
+# =============================================================================
+# AI-Based Industrial Quality Control System — .gitignore
+# =============================================================================
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+wheels/
+.installed.cfg
+MANIFEST
+.Python
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.env.local
+
+# --- Environment & Secrets (NEVER commit real .env files) ---
+.env
+.env.production
+.env.staging
+*.secret
+secrets.json
+
+# --- Database ---
+*.db
+*.sqlite
+*.sqlite3
+
+# --- ML / Data ---
+# Raw and processed datasets (can be large)
+data/raw/*
+data/processed/*
+# Keep the directory structure
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Trained model weights
+# Ignore weight files inside the weights directory but keep .gitkeep so the
+# directory itself is tracked by git (negation must come after the glob rule).
+backend/app/ml/weights/*.pth
+backend/app/ml/weights/*.pt
+backend/app/ml/weights/*.ckpt
+backend/app/ml/weights/*.h5
+!backend/app/ml/weights/.gitkeep
+*.pth
+*.pt
+*.ckpt
+*.h5
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+notebooks/.ipynb_checkpoints/
+
+# --- Node / Frontend ---
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+frontend/.next/
+frontend/.cache/
+*.tsbuildinfo
+
+# --- IDE & OS ---
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Logs ---
+*.log
+logs/
+backend/logs/
+
+# --- Coverage & Test artifacts ---
+.coverage
+htmlcov/
+.pytest_cache/
+coverage/
+*.lcov
+
+# --- Misc ---
+*.tmp
+*.bak
+*.orig

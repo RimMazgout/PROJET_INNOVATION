@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QC Inspector — VisA pcb1</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    header h1 { font-size: 1.75rem; font-weight: 700; color: #38bdf8; }
+    header p  { font-size: 0.875rem; color: #94a3b8; margin-top: 0.4rem; }
+
+    .warning-banner {
+      background: #7c2d12;
+      border: 1px solid #c2410c;
+      border-radius: 8px;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.8rem;
+      color: #fed7aa;
+      max-width: 680px;
+      width: 100%;
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 1.5rem;
+      max-width: 680px;
+      width: 100%;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 0.5rem;
+    }
+
+    input[type="file"] {
+      display: block;
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      background: #0f172a;
+      border: 1px dashed #475569;
+      border-radius: 8px;
+      color: #cbd5e1;
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    input[type="file"]:hover { border-color: #38bdf8; }
+
+    .api-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    .api-row label { margin: 0; white-space: nowrap; flex-shrink: 0; }
+    .api-row input[type="text"] {
+      flex: 1;
+      padding: 0.5rem 0.75rem;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      color: #e2e8f0;
+      font-size: 0.875rem;
+    }
+
+    button[type="submit"] {
+      margin-top: 1.25rem;
+      width: 100%;
+      padding: 0.75rem;
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button[type="submit"]:hover   { background: #0369a1; }
+    button[type="submit"]:disabled { background: #334155; cursor: not-allowed; }
+
+    #status {
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      color: #64748b;
+      text-align: center;
+    }
+
+    /* ---- Result card ---- */
+    #result { display: none; margin-top: 1.5rem; }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 480px) { .result-grid { grid-template-columns: 1fr; } }
+
+    .metric-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+    }
+    .metric-box .label {
+      font-size: 0.75rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .metric-box .value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-top: 0.25rem;
+    }
+    .decision-normal  { color: #4ade80; }
+    .decision-anomaly { color: #f87171; }
+    .decision-unknown { color: #94a3b8; }
+
+    .heatmap-section { text-align: center; }
+    .heatmap-section p {
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-bottom: 0.5rem;
+    }
+    #heatmap-img {
+      max-width: 224px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+    }
+    #preview-img {
+      max-width: 224px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+    }
+
+    .scope-note {
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-top: 0.75rem;
+      line-height: 1.4;
+    }
+
+    .error-box {
+      background: #450a0a;
+      border: 1px solid #991b1b;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      color: #fca5a5;
+      font-size: 0.875rem;
+      margin-top: 1rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>QC Inspector</h1>
+  <p>AI-based anomaly detection &mdash; VisA pcb1 prototype &nbsp;|&nbsp;
+     <a href="/ui/ingredients.html" style="color:#34d399;text-decoration:none;">
+       Analyseur d'ingrédients alimentaires &rarr;
+     </a>
+  </p>
+</header>
+
+<div class="warning-banner">
+  <strong>Prototype limitations:</strong>
+  This model was trained on <strong>VisA pcb1 only</strong> (HC-SR04 PCB boards).
+  Results on other products are <em>not meaningful</em>.
+  Images are resized to 224&times;224; small defects (&lt;5% of area) may be missed.
+  The heatmap covers the full resized image, not the original pixel grid.
+</div>
+
+<div class="card">
+  <form id="inspect-form">
+    <label for="file-input">Upload image (JPEG, PNG or WebP, max 10 MB)</label>
+    <input type="file" id="file-input" name="file"
+           accept="image/jpeg,image/png,image/webp" required />
+
+    <div class="api-row">
+      <label for="api-url">API URL</label>
+      <input type="text" id="api-url"
+             value="http://127.0.0.1:8000/api/v1/inspect" />
+    </div>
+
+    <button type="submit" id="submit-btn">Inspect</button>
+    <div id="status"></div>
+  </form>
+
+  <div id="error-box" class="error-box"></div>
+
+  <div id="result">
+    <div class="result-grid">
+      <!-- Decision -->
+      <div class="metric-box">
+        <div class="label">Decision</div>
+        <div class="value" id="res-decision">—</div>
+      </div>
+      <!-- Score -->
+      <div class="metric-box">
+        <div class="label">Anomaly score</div>
+        <div class="value" id="res-score" style="font-size:1.2rem;">—</div>
+      </div>
+      <!-- Threshold -->
+      <div class="metric-box">
+        <div class="label">Threshold used</div>
+        <div class="value" id="res-threshold" style="font-size:1.2rem;">—</div>
+      </div>
+      <!-- Filename -->
+      <div class="metric-box">
+        <div class="label">File</div>
+        <div class="value" id="res-filename"
+             style="font-size:0.85rem; word-break:break-all;">—</div>
+      </div>
+    </div>
+
+    <!-- Images side by side -->
+    <div class="result-grid">
+      <div class="heatmap-section">
+        <p>Uploaded image</p>
+        <img id="preview-img" alt="uploaded image" />
+      </div>
+      <div class="heatmap-section">
+        <p>Anomaly heatmap (224&times;224)</p>
+        <img id="heatmap-img" alt="anomaly heatmap" />
+      </div>
+    </div>
+
+    <div class="scope-note" id="scope-note"></div>
+  </div>
+</div>
+
+<script>
+  const form      = document.getElementById('inspect-form');
+  const fileInput = document.getElementById('file-input');
+  const submitBtn = document.getElementById('submit-btn');
+  const statusEl  = document.getElementById('status');
+  const errorBox  = document.getElementById('error-box');
+  const resultDiv = document.getElementById('result');
+
+  // Preview uploaded image
+  fileInput.addEventListener('change', () => {
+    const f = fileInput.files[0];
+    if (f) {
+      const url = URL.createObjectURL(f);
+      document.getElementById('preview-img').src = url;
+    }
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const file   = fileInput.files[0];
+    const apiUrl = document.getElementById('api-url').value.trim();
+    if (!file) return;
+
+    submitBtn.disabled = true;
+    statusEl.textContent = 'Sending…';
+    errorBox.style.display = 'none';
+    resultDiv.style.display = 'none';
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const resp = await fetch(apiUrl, { method: 'POST', body: formData });
+      const data = await resp.json();
+
+      if (!resp.ok) {
+        throw new Error(data.detail || `HTTP ${resp.status}`);
+      }
+
+      // Decision
+      const decEl   = document.getElementById('res-decision');
+      const decision = data.decision;
+      if (!data.decision_available) {
+        decEl.textContent  = 'No decision';
+        decEl.className    = 'value decision-unknown';
+      } else if (decision === 'anomaly') {
+        decEl.textContent = 'ANOMALY';
+        decEl.className   = 'value decision-anomaly';
+      } else {
+        decEl.textContent = 'NORMAL';
+        decEl.className   = 'value decision-normal';
+      }
+
+      // Score + threshold
+      document.getElementById('res-score').textContent =
+        data.anomaly_score !== null ? data.anomaly_score.toFixed(4) : '—';
+      document.getElementById('res-threshold').textContent =
+        data.threshold_used !== null ? data.threshold_used.toFixed(4) : 'not loaded';
+      document.getElementById('res-filename').textContent =
+        data.filename || file.name;
+
+      // Heatmap
+      if (data.heatmap_b64) {
+        document.getElementById('heatmap-img').src =
+          'data:image/png;base64,' + data.heatmap_b64;
+      }
+
+      // Scope warning
+      document.getElementById('scope-note').textContent =
+        data.scope_warning || '';
+
+      resultDiv.style.display = 'block';
+      statusEl.textContent = '';
+
+    } catch (err) {
+      errorBox.textContent   = 'Error: ' + err.message;
+      errorBox.style.display = 'block';
+      statusEl.textContent   = '';
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+</script>
+
+</body>
+</html>

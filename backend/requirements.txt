@@ -1,0 +1,62 @@
+# =============================================================================
+# Backend Python dependencies
+# Python 3.11 — versions verified on this machine (Windows 10, CPU only)
+# Install with: pip install -r requirements.txt
+#
+# OCR engines used:
+#   PRIMARY   : EasyOCR 1.7.2  — neural text detection, handles coloured labels
+#               Requires: easyocr, scikit-image (skimage), torch>=2.3
+#               First run downloads ~190 MB of model weights to ~/.EasyOCR/
+#               License: Apache 2.0
+#   FALLBACK  : Tesseract 5    — fast, good for white-bg labels
+#               Binary installer: https://github.com/UB-Mannheim/tesseract/releases
+#               Python wrapper: pytesseract (already listed below)
+#               Language data for French: fra.traineddata in TESSDATA_PREFIX dir
+#               License: Apache 2.0
+# =============================================================================
+
+# --- Web framework ---
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+
+# --- Data validation ---
+pydantic==2.7.1
+pydantic-settings==2.2.1
+python-multipart==0.0.9        # required for file uploads in FastAPI
+
+# --- Database ---
+sqlalchemy==2.0.30
+aiosqlite==0.20.0              # async SQLite driver for SQLAlchemy
+
+# --- Image processing ---
+Pillow==10.3.0
+opencv-python-headless==4.9.0.80
+
+# --- Deep learning (CPU-only builds verified on this machine) ---
+# Replace torch/torchvision with cu118/cu121 wheels if GPU is available.
+# Actual installed: torch==2.14.1+cpu, torchvision==0.29.1+cpu
+torch>=2.3.0
+torchvision>=0.18.0
+
+# --- OCR engines ---
+# EasyOCR: primary OCR engine. Installed WITHOUT its opencv dependency
+# (conflicts with opencv-python-headless already above).
+# Install with: pip install easyocr --no-deps
+# Then install its remaining deps separately:
+easyocr==1.7.2                 # neural OCR, Apache 2.0
+scikit-image>=0.19.0           # required by easyocr (skimage)
+# pytesseract: Tesseract Python wrapper (fallback OCR)
+pytesseract>=0.3.10
+
+# --- Machine learning utilities ---
+scikit-learn==1.4.2            # NearestNeighbors for PatchCore scoring
+psutil==5.9.8                  # RSS memory measurement
+
+# --- Utilities ---
+python-dotenv==1.0.1
+numpy>=1.24.0
+
+# --- Development / testing only ---
+pytest==8.2.0
+pytest-asyncio==0.23.6
+httpx==0.27.0                  # async HTTP client used by FastAPI TestClient
