@@ -1,532 +1,432 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Analyse produit alimentaire</title>
-  <style>
-    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:'Segoe UI',system-ui,sans-serif;background:#0f172a;color:#e2e8f0;
-         min-height:100vh;display:flex;flex-direction:column;align-items:center;
-         padding:1.25rem 1rem 4rem}
-    header{text-align:center;margin-bottom:1rem}
-    header h1{font-size:1.5rem;font-weight:700;color:#34d399}
-    header p{font-size:.82rem;color:#94a3b8;margin-top:.25rem}
-    nav a{color:#38bdf8;font-size:.8rem;text-decoration:none;margin:0 .4rem}
-    nav{margin-bottom:1rem}
-    .banner{background:#1e293b;border:1px solid #334155;border-left:4px solid #f59e0b;
-            border-radius:8px;padding:.65rem 1rem;font-size:.76rem;color:#cbd5e1;
-            max-width:680px;width:100%;margin-bottom:1rem;line-height:1.6}
-    .card{background:#1e293b;border:1px solid #334155;border-radius:12px;
-          padding:1.25rem;max-width:680px;width:100%;margin-bottom:1rem}
-    .card h2{font-size:.95rem;font-weight:700;color:#38bdf8;margin-bottom:.85rem}
-    .capture-area{display:flex;gap:.6rem;margin-bottom:.85rem;flex-wrap:wrap}
-    .capture-col{flex:1;min-width:140px}
-    .file-btn{display:flex;align-items:center;justify-content:center;gap:.4rem;
-              padding:.7rem;background:#0f172a;border:1px dashed #334155;
-              border-radius:10px;color:#94a3b8;cursor:pointer;font-size:.85rem;
-              text-align:center;transition:all .15s;min-height:60px}
-    .file-btn:hover{border-color:#34d399;color:#34d399}
-    input[type=file]{display:none}
-    .cam-btn{display:flex;align-items:center;justify-content:center;gap:.4rem;
-             padding:.7rem;background:#0f172a;border:1px solid #334155;
-             border-radius:10px;color:#38bdf8;cursor:pointer;font-size:.85rem;
-             text-align:center;min-height:60px;width:100%;transition:all .15s}
-    .cam-btn:hover{border-color:#38bdf8}
-    .preview-wrap{position:relative;margin-top:.5rem;text-align:center}
-    .preview-wrap img{max-width:100%;max-height:240px;border-radius:8px;
-                      border:1px solid #334155;display:none;object-fit:contain}
-    .btn-analyze{margin-top:1rem;width:100%;padding:.75rem;background:#059669;color:#fff;
-                 border:none;border-radius:8px;font-size:1rem;font-weight:700;
-                 cursor:pointer;transition:background .15s}
-    .btn-analyze:hover{background:#047857}
-    .btn-analyze:disabled{background:#334155;cursor:not-allowed}
-    #status{margin-top:.5rem;font-size:.8rem;color:#64748b;text-align:center}
-    .err-box{background:#450a0a;border:1px solid #991b1b;border-radius:8px;
-             padding:.6rem .9rem;color:#fca5a5;font-size:.82rem;margin-top:.6rem;display:none}
-
-    /* ── Camera modal ── */
-    #cam-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);
-               z-index:1000;align-items:center;justify-content:center;
-               flex-direction:column;gap:.75rem}
-    #cam-modal.open{display:flex}
-    #cam-video{border-radius:8px;max-width:92vw;max-height:62vh}
-    .cam-snap{padding:.65rem 1.5rem;background:#34d399;color:#0f172a;border:none;
-              border-radius:8px;font-size:.95rem;font-weight:700;cursor:pointer}
-    .cam-close{padding:.4rem 1rem;background:#334155;color:#e2e8f0;border:none;
-               border-radius:8px;cursor:pointer;font-size:.82rem}
-    #cam-err{color:#fca5a5;font-size:.8rem;display:none;text-align:center;max-width:80vw}
-    #cam-canvas{display:none}
-
-    /* ── Results ── */
-    #results{display:none;max-width:680px;width:100%}
-
-    /* ── Uncertainty warning (prominent) ── */
-    .uncertain-block{background:#1c0a00;border:2px solid #c2410c;border-radius:10px;
-                     padding:1rem 1.1rem;margin-bottom:1rem}
-    .uncertain-block .title{font-size:.95rem;font-weight:700;color:#fb923c;
-                            margin-bottom:.5rem}
-    .uncertain-block .body{font-size:.82rem;color:#fed7aa;line-height:1.6}
-    .btn-retake{margin-top:.75rem;padding:.6rem 1.2rem;background:#c2410c;color:#fff;
-                border:none;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:600}
-    .btn-retake:hover{background:#9a3412}
-
-    /* ── Manual text correction (shown when OCR uncertain) ── */
-    .manual-entry{margin-top:.85rem;background:#0f172a;border:1px dashed #475569;
-                  border-radius:8px;padding:.85rem 1rem}
-    .manual-entry label{font-size:.8rem;font-weight:600;color:#94a3b8;display:block;margin-bottom:.4rem}
-    .manual-entry textarea{width:100%;min-height:80px;padding:.6rem;background:#0a0f1a;
-                           border:1px solid #334155;border-radius:6px;color:#e2e8f0;
-                           font-size:.82rem;resize:vertical;font-family:monospace}
-    .manual-entry textarea:focus{outline:none;border-color:#34d399}
-    .btn-analyze-manual{margin-top:.6rem;width:100%;padding:.6rem;background:#0369a1;
-                        color:#fff;border:none;border-radius:8px;font-size:.88rem;
-                        font-weight:600;cursor:pointer}
-    .btn-analyze-manual:hover{background:#0284c7}
-
-    /* ── OCR text box ── */
-    .ocr-box{background:#0f172a;border:1px solid #334155;border-radius:8px;
-             padding:.75rem 1rem;margin-bottom:.85rem}
-    .ocr-box .lbl{font-size:.7rem;text-transform:uppercase;color:#64748b;
-                  letter-spacing:.05em;margin-bottom:.35rem}
-    .ocr-extracted{font-size:.8rem;color:#94a3b8;white-space:pre-wrap;line-height:1.5;
-                   max-height:120px;overflow-y:auto;border:1px solid #1e293b;
-                   border-radius:5px;padding:.5rem;background:#0a0f1a;font-family:monospace}
-
-    /* ── Date confirmation card ── */
-    .date-confirm-card{background:#1e3a5f;border:1px solid #1d4ed8;border-radius:8px;
-                       padding:.85rem 1rem;margin-bottom:.85rem}
-    .date-confirm-card .dct{font-size:.9rem;font-weight:700;color:#93c5fd;margin-bottom:.5rem}
-    .date-confirm-card .dcb{font-size:.8rem;color:#bfdbfe;line-height:1.5;margin-bottom:.6rem}
-    .date-confirm-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
-    .date-confirm-row input[type=text]{flex:1;min-width:110px;padding:.45rem .6rem;
-      background:#0f172a;border:1px solid #334155;border-radius:6px;
-      color:#e2e8f0;font-size:.82rem}
-    .date-confirm-row select{padding:.45rem .6rem;background:#0f172a;border:1px solid #334155;
-      border-radius:6px;color:#e2e8f0;font-size:.82rem}
-    .btn-check-date{padding:.45rem 1rem;background:#1d4ed8;color:#fff;border:none;
-                    border-radius:6px;font-size:.82rem;font-weight:600;cursor:pointer}
-    .btn-check-date:hover{background:#1e40af}
-    #date-result-inline{margin-top:.6rem}
-
-    /* ── Date result ── */
-    .date-result{border-radius:8px;padding:.75rem 1rem;margin-bottom:.85rem;
-                 border:1px solid #334155}
-    .date-result.ok{border-left:4px solid #34d399}
-    .date-result.expired-dlc{border-left:4px solid #ef4444}
-    .date-result.expired-ddm{border-left:4px solid #f59e0b}
-    .date-result.unknown-date{border-left:4px solid #64748b}
-    .date-result .ds{font-size:.95rem;font-weight:700;margin:.15rem 0}
-    .date-result .de{font-size:.78rem;color:#94a3b8;line-height:1.5;margin-top:.35rem}
-    .date-result a{font-size:.73rem;color:#38bdf8;text-decoration:none;
-                   margin-top:.4rem;display:inline-block}
-
-    /* ── Additive cards ── */
-    .acard{background:#0f172a;border:1px solid #334155;border-left:4px solid #34d399;
-           border-radius:8px;padding:.85rem 1rem;margin-bottom:.75rem}
-    .acard.neg{border-left-color:#f59e0b}
-    .acard.amb{border-left-color:#a78bfa}
-    .acard.unk{border-left-color:#818cf8}
-    .acard h3{font-size:.9rem;font-weight:700;color:#34d399;margin-bottom:.4rem}
-    .acard.neg h3,.acard.amb h3{color:#fbbf24}
-    .acard.unk h3{color:#a5b4fc}
-    .badge{display:inline-block;border-radius:4px;padding:.08rem .4rem;
-           font-size:.7rem;font-weight:700;margin-right:.25rem}
-    .bc{background:#064e3b;color:#6ee7b7}
-    .bn{background:#78350f;color:#fde68a}
-    .ba{background:#4c1d95;color:#ddd6fe}
-    .bu{background:#1e1b4b;color:#a5b4fc}
-    .wbox{font-size:.76rem;border-radius:5px;padding:.35rem .6rem;margin-bottom:.45rem}
-    .wneg{background:#78350f;color:#fde68a}
-    .wamb{background:#4c1d95;color:#ddd6fe}
-    .wunk{background:#1e1b4b;color:#a5b4fc}
-    .il{font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:#64748b}
-    .iv{font-size:.8rem;color:#cbd5e1;margin-top:.08rem;line-height:1.5}
-    .src{font-size:.74rem;color:#38bdf8;text-decoration:none;
-         margin-top:.5rem;display:inline-block}
-    .src:hover{text-decoration:underline}
-    .attrib{font-size:.65rem;color:#475569;margin-top:.35rem}
-    .not-found{background:#1e293b;border:1px solid #334155;border-radius:8px;
-               padding:.85rem 1rem;font-size:.82rem;color:#94a3b8}
-    .footer-disc{max-width:680px;width:100%;font-size:.7rem;color:#475569;
-                 line-height:1.6;margin-top:1.1rem;padding-top:.75rem;
-                 border-top:1px solid #1e293b}
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f6b4a">
+  <meta name="description" content="Étiquette Claire : lecture assistée des listes d'ingrédients et des additifs alimentaires, avec sources officielles.">
+  <title>Étiquette Claire · Lecture assistée des étiquettes alimentaires</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f6b4a'/%3E%3Cpath d='M8 24c0-9 6-15 16-16-1 10-7 16-16 16Zm0 0 9-9' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/etiquette.css">
 </head>
 <body>
-<header>
-  <h1>Analyse produit alimentaire</h1>
-  <p>Photo de l'étiquette → lecture automatique → additifs et date</p>
+
+<!-- Icônes -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7 15h10"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9h-9V3Z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15V3.5Z"/></symbol>
+  <symbol id="i-leaf-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top" aria-label="Étiquette Claire, accueil">
+      <span class="brand-mark"><svg><use href="#i-leaf"/></svg></span>
+      <span><span class="brand-name">Étiquette Claire</span>
+        <span class="brand-tag">Lecture assistée des étiquettes alimentaires</span></span>
+    </a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="#analyse" class="keep">Analyser</a>
+      <a href="#nutrition" class="keep">Nutrition</a>
+      <a href="#fonctionnement">Fonctionnement</a>
+      <a href="#limites">Limites</a>
+      <a href="/ui/">Inspection PCB</a>
+    </nav>
+    <span class="status-pill" id="api-status" role="status" title="État du service d'analyse">
+      <span class="dot"></span><span class="txt">Vérification…</span>
+    </span>
+  </div>
 </header>
-<nav>
-  <a href="/ui/">Inspection PCB</a>
-  <a href="/ui/ingredients.html">Analyse alimentaire</a>
-  <a href="/docs" target="_blank">API</a>
-</nav>
 
-<div class="banner">
-  <strong>Limites :</strong> L'OCR est approximatif sur fond coloré ou courbe.
-  Si la lecture est incertaine, vous pouvez corriger le texte ou reprendre la photo.
-  Cette application ne conclut jamais qu'un produit est sûr ou dangereux.
-</div>
+<main id="top">
+  <!-- ═══ ACCUEIL ═══════════════════════════════════════════════════════ -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow"><svg><use href="#i-shield"/></svg> Information, pas de verdict</span>
+        <h1>Comprendre la liste d'ingrédients <em>de vos produits</em></h1>
+        <p class="lead">
+          Photographiez l'étiquette : l'application lit le texte, repère les additifs
+          alimentaires (codes E et noms usuels) et affiche pour chacun sa catégorie
+          et sa source officielle. Elle vous aide aussi à vérifier une date
+          après votre confirmation.
+        </p>
+        <ul class="assurances">
+          <li><svg><use href="#i-book"/></svg> Sources EFSA et règlement UE 1333/2008</li>
+          <li><svg><use href="#i-eye"/></svg> Limites de lecture toujours affichées</li>
+          <li><svg><use href="#i-shield"/></svg> Aucune conclusion « sûr » ou « dangereux »</li>
+        </ul>
+      </div>
 
-<!-- ═══ CARTE PRINCIPALE ═══════════════════════════════════════════════ -->
-<div class="card">
-  <h2>📷 Photo de la liste d'ingrédients</h2>
-  <div class="capture-area">
-    <div class="capture-col">
-      <label class="file-btn" for="ing-file">
-        <span style="font-size:1.3rem">📂</span><span>Importer une image</span>
-      </label>
-      <input type="file" id="ing-file" accept="image/*">
-    </div>
-    <div class="capture-col">
-      <button class="cam-btn" onclick="openCamera()">
-        <span style="font-size:1.3rem">📷</span><span>Prendre une photo</span>
-      </button>
-    </div>
-  </div>
-  <div class="preview-wrap">
-    <img id="ing-preview" alt="aperçu">
-  </div>
-  <button class="btn-analyze" id="analyze-btn" onclick="analyze()">
-    🔍 Analyser l'étiquette
-  </button>
-  <div id="status"></div>
-  <div class="err-box" id="err-box"></div>
-</div>
+      <div class="hero-actions" aria-label="Choisir une photo">
+        <button class="action-card primary" type="button" data-action="import">
+          <span class="action-icon"><svg><use href="#i-upload"/></svg></span>
+          <span><span class="action-title">Importer une photo</span>
+            <span class="action-sub">JPEG, PNG ou WebP · 10 Mo max.</span></span>
+        </button>
+        <button class="action-card" type="button" data-action="camera">
+          <span class="action-icon"><svg><use href="#i-camera"/></svg></span>
+          <span><span class="action-title">Prendre une photo</span>
+            <span class="action-sub">Avec la caméra de l'appareil</span></span>
+        </button>
+        <button class="manual-link" type="button" data-action="manual">Ou saisir le texte des ingrédients à la main</button>
+        <button class="manual-link" type="button" data-action="nutrition">Analyser aussi le tableau nutritionnel</button>
+      </div>
 
-<!-- ═══ RÉSULTATS ══════════════════════════════════════════════════════ -->
-<div id="results">
-
-  <!-- Uncertainty block (shown prominently when OCR is uncertain) -->
-  <div id="uncertain-block" class="uncertain-block" style="display:none">
-    <div class="title">⚠ Lecture incertaine — résultats incomplets</div>
-    <div class="body" id="uncertain-body"></div>
-    <button class="btn-retake" onclick="resetForm()">📷 Reprendre une photo</button>
-    <!-- Manual text entry as fallback -->
-    <div class="manual-entry" id="manual-entry">
-      <label for="manual-text">
-        Ou corrigez / saisissez le texte des ingrédients :
-      </label>
-      <textarea id="manual-text" placeholder="framboises, sucre, eau, acide citrique, pectine de fruits…"></textarea>
-      <button class="btn-analyze-manual" onclick="analyzeManual()">
-        Analyser ce texte
-      </button>
-    </div>
-  </div>
-
-  <!-- OCR text box -->
-  <div id="ocr-wrap"></div>
-
-  <!-- Date confirmation (shown when date is detected or user wants to check a date) -->
-  <div class="date-confirm-card" id="date-confirm" style="display:none">
-    <div class="dct">📅 Vérification de la date</div>
-    <div class="dcb" id="date-confirm-body">
-      Une date a été détectée. Confirmez sa valeur et son type avant d'effectuer la vérification.
-    </div>
-    <div class="date-confirm-row">
-      <input type="text" id="date-val" placeholder="JJ/MM/AAAA ou MM/AAAA">
-      <select id="date-type">
-        <option value="UNKNOWN">— Type à confirmer —</option>
-        <option value="DLC">DLC — « à consommer jusqu'au »</option>
-        <option value="DDM">DDM — « à consommer de préférence avant »</option>
-      </select>
-      <button class="btn-check-date" onclick="checkDate()">Vérifier</button>
-    </div>
-    <div id="date-result-inline"></div>
-  </div>
-
-  <!-- Additive cards -->
-  <div id="additives-wrap"></div>
-  <div id="not-found-wrap"></div>
-  <div class="footer-disc" id="footer-disc"></div>
-</div>
-
-<!-- ═══ CAMERA MODAL ════════════════════════════════════════════════════ -->
-<div id="cam-modal">
-  <video id="cam-video" autoplay playsinline></video>
-  <canvas id="cam-canvas"></canvas>
-  <button class="cam-snap" onclick="snapPhoto()">📸 Capturer</button>
-  <button class="cam-close" onclick="closeCamera()">Annuler</button>
-  <p id="cam-err"></p>
-</div>
-
-<script>
-const API = 'http://127.0.0.1:8000';
-let _camStream = null, _ingBlob = null;
-let _lastOcrResult = null;   // kept for manual re-analysis
-
-// ── File input → preview ──────────────────────────────────────────────
-document.getElementById('ing-file').addEventListener('change', e => {
-  const f = e.target.files[0]; if (!f) return;
-  _ingBlob = f;
-  const img = document.getElementById('ing-preview');
-  img.src = URL.createObjectURL(f); img.style.display = 'block';
-});
-
-// ── Camera ────────────────────────────────────────────────────────────
-function openCamera() {
-  const modal = document.getElementById('cam-modal');
-  const errEl = document.getElementById('cam-err');
-  errEl.style.display = 'none'; errEl.textContent = '';
-  modal.classList.add('open');
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    errEl.textContent = "Accès caméra non disponible (HTTPS requis).";
-    errEl.style.display = 'block'; return;
-  }
-  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})
-    .then(s => { _camStream = s; document.getElementById('cam-video').srcObject = s; })
-    .catch(err => {
-      const m = {NotAllowedError:"Accès caméra refusé.", NotFoundError:"Aucune caméra détectée."};
-      errEl.textContent = m[err.name] || "Erreur : " + err.message;
-      errEl.style.display = 'block';
-    });
-}
-function snapPhoto() {
-  const v = document.getElementById('cam-video');
-  const c = document.getElementById('cam-canvas');
-  c.width = v.videoWidth; c.height = v.videoHeight;
-  c.getContext('2d').drawImage(v, 0, 0);
-  c.toBlob(blob => {
-    _ingBlob = blob;
-    const img = document.getElementById('ing-preview');
-    img.src = URL.createObjectURL(blob); img.style.display = 'block';
-  }, 'image/jpeg', 0.92);
-  closeCamera();
-}
-function closeCamera() {
-  if (_camStream) { _camStream.getTracks().forEach(t => t.stop()); _camStream = null; }
-  document.getElementById('cam-modal').classList.remove('open');
-}
-
-// ── Reset form ────────────────────────────────────────────────────────
-function resetForm() {
-  _ingBlob = null; _lastOcrResult = null;
-  document.getElementById('ing-preview').style.display = 'none';
-  document.getElementById('results').style.display = 'none';
-  document.getElementById('manual-text').value = '';
-  document.getElementById('err-box').style.display = 'none';
-  document.getElementById('status').textContent = '';
-  document.getElementById('analyze-btn').disabled = false;
-  // Clear file input
-  document.getElementById('ing-file').value = '';
-  window.scrollTo(0, 0);
-}
-
-// ── Main analysis (image) ─────────────────────────────────────────────
-async function analyze() {
-  if (!_ingBlob) { showErr("Importez ou photographiez d'abord l'étiquette."); return; }
-  const btn = document.getElementById('analyze-btn');
-  btn.disabled = true;
-  document.getElementById('status').textContent = 'Lecture OCR en cours…';
-  document.getElementById('err-box').style.display = 'none';
-  document.getElementById('results').style.display = 'none';
-
-  try {
-    const fd = new FormData();
-    fd.append('file', new File([_ingBlob], 'label.jpg', {type:'image/jpeg'}));
-    const r = await fetch(API + '/api/v1/ingredients/analyze', {method:'POST', body:fd});
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.detail || 'Erreur analyse');
-    _lastOcrResult = d;
-    renderResults(d);
-    document.getElementById('status').textContent = '';
-  } catch(err) { showErr('Erreur : ' + err.message); }
-  finally { btn.disabled = false; }
-}
-
-// ── Manual text analysis (fallback after uncertain OCR) ───────────────
-async function analyzeManual() {
-  const txt = document.getElementById('manual-text').value.trim();
-  if (!txt) { alert("Saisissez le texte des ingrédients."); return; }
-  document.getElementById('status').textContent = 'Analyse en cours…';
-
-  try {
-    const fd = new FormData();
-    fd.append('text', txt);
-    const r = await fetch(API + '/api/v1/ingredients/analyze', {method:'POST', body:fd});
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.detail || 'Erreur');
-    // Merge OCR text from previous result
-    if (_lastOcrResult) d.ocr_text = _lastOcrResult.ocr_text;
-    d.ocr_uncertain = false;   // manual text is always confirmed
-    renderResults(d);
-    document.getElementById('status').textContent = '';
-  } catch(err) { showErr('Erreur : ' + err.message); }
-}
-
-// ── Date check ────────────────────────────────────────────────────────
-async function checkDate() {
-  const val  = document.getElementById('date-val').value.trim();
-  const type = document.getElementById('date-type').value;
-  if (!val) { alert("Saisissez une date."); return; }
-  if (type === 'UNKNOWN') {
-    alert("Sélectionnez d'abord le type de date (DLC ou DDM) avant de vérifier.");
-    return;
-  }
-  try {
-    const r = await fetch(API + '/api/v1/date/check', {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({raw_date:val, date_type:type})
-    });
-    const d = await r.json();
-    renderDateResult(d, 'date-result-inline');
-  } catch(err) { document.getElementById('date-result-inline').textContent = 'Erreur : ' + err.message; }
-}
-
-// ── Render results ────────────────────────────────────────────────────
-function renderResults(d) {
-  document.getElementById('results').style.display = 'block';
-
-  // 1. Uncertainty block — ALWAYS prominent when uncertain
-  const ubEl   = document.getElementById('uncertain-block');
-  const ubBody = document.getElementById('uncertain-body');
-  const manEnt = document.getElementById('manual-entry');
-
-  if (d.ocr_uncertain) {
-    ubEl.style.display   = 'block';
-    ubBody.textContent   = d.quality_note || "La lecture n'est pas fiable.";
-    if (d.ocr_text) {
-      document.getElementById('manual-text').value = d.ocr_text;
-    }
-    manEnt.style.display = 'block';
-  } else if (d.quality_note) {
-    // partial but not uncertain — show a softer warning (amber, not red)
-    ubEl.style.display   = 'block';
-    ubEl.style.borderColor = '#d97706';
-    ubEl.style.background  = '#1c1400';
-    ubEl.querySelector('.title').style.color = '#fbbf24';
-    ubEl.querySelector('.title').textContent = '⚠ Analyse potentiellement incomplète';
-    ubBody.textContent   = d.quality_note;
-    manEnt.style.display = 'block';    // offer manual correction even here
-    if (d.ocr_text) {
-      document.getElementById('manual-text').value = d.ocr_text;
-    }
-  } else {
-    ubEl.style.display   = 'none';
-    manEnt.style.display = 'none';
-  }
-
-  // 2. OCR text box (shown regardless — user should see what was read)
-  const ocrWrap = document.getElementById('ocr-wrap');
-  ocrWrap.innerHTML = '';
-  if (d.ocr_text) {
-    ocrWrap.innerHTML = `
-      <div class="ocr-box">
-        <div class="lbl">Texte extrait par OCR (${escHtml(d.ocr_method || '')})</div>
-        <div class="ocr-extracted">${escHtml(d.ocr_text)}</div>
-        <div style="font-size:.7rem;color:#64748b;margin-top:.3rem">
-          Ce texte peut contenir des erreurs de lecture. Vérifiez sur l'étiquette originale.
+      <div class="hero-doc">
+        <div class="bubble" id="bubble" aria-live="polite">
+          <div class="bubble-text" id="bubble-text"></div>
         </div>
-      </div>`;
-  }
+        <div class="doc-stage">
+          <div class="doctor" id="doctor" data-state="welcome"></div>
+        </div>
+      </div>
+    </div>
 
-  // 3. Date confirmation card
-  const dcCard = document.getElementById('date-confirm');
-  const dcBody = document.getElementById('date-confirm-body');
-  document.getElementById('date-result-inline').innerHTML = '';
+    <div class="wrap" id="fonctionnement">
+      <ol class="steps">
+        <li class="step"><span class="step-num">1</span><div><h3>Photographiez la liste</h3><p>Étiquette à plat, bien éclairée, texte net et sans reflet.</p></div></li>
+        <li class="step"><span class="step-num">2</span><div><h3>Lecture du texte (OCR)</h3><p>EasyOCR lit l'image ; Tesseract prend le relais si la lecture est faible.</p></div></li>
+        <li class="step"><span class="step-num">3</span><div><h3>Additifs et sources</h3><p>Chaque additif reconnu est présenté avec sa catégorie et un lien vers sa source.</p></div></li>
+      </ol>
+    </div>
+  </section>
 
-  if (d.detected_date) {
-    dcCard.style.display = 'block';
-    const ctxLabels = {
-      production: 'date de production détectée',
-      dlc:        'DLC possible détectée',
-      ddm:        'DDM possible détectée',
-      unknown:    'date détectée (type inconnu)'
-    };
-    const ctx = ctxLabels[d.date_context] || 'date détectée';
-    dcBody.innerHTML = (
-      `<strong>${ctx} : ${escHtml(d.detected_date)}</strong><br>` +
-      `Confirmez la valeur et le type avant toute vérification. ` +
-      `Une date de production n'est pas une DLC.`
-    );
-    document.getElementById('date-val').value = d.detected_date;
-    // Reset type to UNKNOWN so user must actively choose
-    document.getElementById('date-type').value = 'UNKNOWN';
-  } else {
-    // Always show date confirmation card so user can enter a date
-    dcCard.style.display = 'block';
-    dcBody.innerHTML = (
-      `Aucune date n'a été trouvée sur cette face. ` +
-      `Si la date est sur un autre côté (couvercle, fond), saisissez-la ci-dessous.`
-    );
-    document.getElementById('date-val').value = '';
-    document.getElementById('date-type').value = 'UNKNOWN';
-  }
+  <!-- ═══ ESPACE D'ANALYSE ═════════════════════════════════════════════ -->
+  <section class="section" id="analyse">
+    <div class="wrap">
+      <div class="section-head">
+        <div><h2>Espace d'analyse</h2><p>Votre image est envoyée au serveur local du projet, analysée puis non conservée par cette page.</p></div>
+      </div>
 
-  // 4. Additives
-  const aWrap = document.getElementById('additives-wrap');
-  const nWrap = document.getElementById('not-found-wrap');
-  aWrap.innerHTML = ''; nWrap.innerHTML = '';
+      <div class="card" id="work-card">
+        <ol class="progress" id="progress" aria-label="Progression">
+          <li data-step="photo" class="active"><span>1</span>Photo</li>
+          <li data-step="analyse"><span>2</span>Analyse</li>
+          <li data-step="resultats"><span>3</span>Résultats</li>
+        </ol>
 
-  const adds = d.additives || [];
-  if (adds.length > 0) {
-    adds.forEach(a => {
-      const cls  = a.is_ambiguous ? 'acard amb' : a.is_negated ? 'acard neg' : a.is_unknown ? 'acard unk' : 'acard';
-      const bcls = a.is_unknown ? 'badge bu' : a.is_ambiguous ? 'badge ba' : a.is_negated ? 'badge bn' : 'badge bc';
-      const warn = a.ambiguity_warning
-        ? `<div class="wbox wamb"><strong>Ambiguïté :</strong> ${escHtml(a.ambiguity_warning)}</div>`
-        : a.negation_warning
-        ? `<div class="wbox wneg"><strong>Attention :</strong> ${escHtml(a.negation_warning)}</div>`
-        : a.is_unknown ? `<div class="wbox wunk">${escHtml(a.notes)}</div>` : '';
-      const rows = [
-        a.category   ? `<div class="il">Catégorie</div><div class="iv">${escHtml(a.category)}</div>` : '',
-        a.efsa_note  ? `<div class="il" style="margin-top:.4rem">Évaluation EFSA</div><div class="iv">${escHtml(a.efsa_note)}</div>` : '',
-        (!a.is_unknown && !a.efsa_note)
-          ? `<div class="il" style="margin-top:.4rem">Informations santé</div>
-             <div class="iv" style="color:#64748b">Pas de note EFSA vérifiée disponible pour ce code.</div>` : '',
-        a.notes && !a.is_unknown
-          ? `<div class="il" style="margin-top:.4rem">Limites</div><div class="iv">${escHtml(a.notes)}</div>` : '',
-      ].filter(Boolean).join('');
-      aWrap.innerHTML += `<div class="${cls}">
-        ${warn}
-        <h3><span class="${bcls}">${escHtml(a.code)}</span>${escHtml(a.display_name)}
-          <span style="font-size:.68rem;font-weight:400;color:#64748b;margin-left:.3rem">
-            lu : ${escHtml(a.matched_as)}</span></h3>
-        ${rows}
-        <a class="src" href="${escHtml(a.source_url)}" target="_blank" rel="noopener">
-          Source : ${escHtml(a.source_label)} ↗</a>
-        ${a.attribution ? `<div class="attrib">${escHtml(a.attribution)}</div>` : ''}
-      </div>`;
-    });
-  }
+        <!-- Aucun fichier -->
+        <div class="dropzone" id="dropzone">
+          <span class="dz-icon"><svg><use href="#i-image"/></svg></span>
+          <div><strong>Déposez une photo de la liste d'ingrédients ici</strong>
+            <div class="hint">ou choisissez une option ci-dessous</div></div>
+          <div class="dz-buttons">
+            <button class="btn btn-primary" type="button" data-action="import"><svg><use href="#i-upload"/></svg>Importer une photo</button>
+            <button class="btn" type="button" data-action="camera"><svg><use href="#i-camera"/></svg>Prendre une photo</button>
+          </div>
+        </div>
 
-  if (d.not_found) {
-    nWrap.innerHTML = `<div class="not-found">${escHtml(d.not_found)}</div>`;
-  }
+        <!-- Aperçu -->
+        <div class="preview" id="preview" hidden>
+          <div class="preview-frame" id="preview-frame">
+            <img id="preview-img" alt="Aperçu de la photo de l'étiquette">
+            <div class="scanline" aria-hidden="true"></div>
+          </div>
+          <div>
+            <ul class="meta" id="file-meta"></ul>
+            <div class="side-actions">
+              <button class="btn btn-primary btn-lg" id="analyze-btn" type="button"><svg><use href="#i-search"/></svg><span>Analyser l'étiquette</span></button>
+              <button class="btn" type="button" data-action="import"><svg><use href="#i-upload"/></svg>Changer de photo</button>
+              <button class="btn" type="button" data-action="camera"><svg><use href="#i-camera"/></svg>Reprendre avec la caméra</button>
+              <button class="btn btn-ghost" type="button" id="clear-btn"><svg><use href="#i-x"/></svg>Retirer la photo</button>
+            </div>
+          </div>
+        </div>
 
-  if (d.disclaimer) {
-    document.getElementById('footer-disc').textContent = d.disclaimer;
-  }
-}
+        <!-- Saisie manuelle -->
+        <div id="manual-panel" hidden>
+          <label class="field" for="manual-only">Texte de la liste d'ingrédients
+            <textarea id="manual-only" placeholder="Ex. : framboises, sucre, eau, acidifiant : acide citrique, gélifiant : pectine de fruits"></textarea>
+          </label>
+          <div class="dz-buttons" style="justify-content:flex-start;margin-top:12px">
+            <button class="btn btn-primary" id="manual-only-btn" type="button"><svg><use href="#i-search"/></svg>Analyser ce texte</button>
+            <button class="btn btn-ghost" id="manual-cancel" type="button">Annuler</button>
+          </div>
+        </div>
 
-function renderDateResult(d, containerId) {
-  const cls = !d.parsed_date || d.date_type === 'UNKNOWN' ? 'unknown-date'
-            : !d.is_expired ? 'ok'
-            : d.date_type === 'DLC' ? 'expired-dlc' : 'expired-ddm';
-  const icon = cls === 'ok' ? '✅' : cls === 'expired-dlc' ? '🚫' : cls === 'expired-ddm' ? '⚠️' : 'ℹ️';
-  document.getElementById(containerId).innerHTML = `
-    <div class="date-result ${cls}" style="margin-top:.6rem">
-      <div class="ds">${icon} ${escHtml(d.status_label)}</div>
-      <div class="de">${escHtml(d.explanation)}</div>
-      <a href="${escHtml(d.source_url)}" target="_blank" rel="noopener">
-        ${escHtml(d.source_label)} ↗</a>
-    </div>`;
-}
+        <!-- Chargement -->
+        <div class="loading-box" id="loading" hidden role="status" aria-live="polite">
+          <p><strong id="loading-title">Lecture de l'étiquette en cours…</strong>
+            <span id="loading-sub">Sur processeur, la lecture prend souvent entre 15 et 30 secondes.</span></p>
+          <div class="bar" aria-hidden="true"></div>
+          <div class="loading-row"><span id="loading-elapsed">0 s écoulée</span>
+            <button class="btn btn-ghost" id="cancel-btn" type="button">Annuler</button></div>
+        </div>
 
-function showErr(msg) {
-  const e = document.getElementById('err-box');
-  e.textContent = msg; e.style.display = 'block';
-  document.getElementById('status').textContent = '';
-  document.getElementById('analyze-btn').disabled = false;
-}
+        <!-- Erreur -->
+        <div id="error-slot"></div>
+      </div>
 
-function escHtml(s) {
-  if (!s) return '';
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-                  .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-}
-</script>
-</body>
+      <!-- ═══ RÉSULTATS ═════════════════════════════════════════════════ -->
+      <div id="results" class="results" hidden>
+        <div class="section-head" style="margin-top:30px">
+          <div><h2>Résultats de la lecture</h2><p id="results-sub">Données renvoyées par le service d'analyse, sans interprétation ajoutée.</p></div>
+          <button class="btn" type="button" id="new-btn"><svg><use href="#i-refresh"/></svg>Nouvelle analyse</button>
+        </div>
+
+        <div class="summary" id="summary"></div>
+        <div id="ocr-alert-slot"></div>
+
+        <div class="results-grid">
+          <div class="card">
+            <h3 class="card-title"><span class="ic"><svg><use href="#i-text"/></svg></span>Texte lu sur l'étiquette</h3>
+            <div class="ocr-text" id="ocr-text"></div>
+            <p class="small" id="ocr-method" style="margin:8px 0 0"></p>
+            <details class="correct" id="correct-box">
+              <summary>Corriger le texte et relancer l'analyse</summary>
+              <p class="small">Si des mots sont mal lus, corrigez-les à partir de l'étiquette réelle. L'analyse portera alors sur votre texte.</p>
+              <textarea id="manual-text" aria-label="Texte corrigé des ingrédients"></textarea>
+              <button class="btn btn-primary" id="manual-btn" type="button" style="margin-top:10px"><svg><use href="#i-search"/></svg>Analyser le texte corrigé</button>
+            </details>
+          </div>
+
+          <div class="card" id="date-card">
+            <h3 class="card-title"><span class="ic"><svg><use href="#i-calendar"/></svg></span>Vérification de la date</h3>
+            <div id="date-detected"></div>
+            <div class="field-row">
+              <label class="field" for="date-val">Date lue sur l'emballage
+                <input type="text" id="date-val" inputmode="numeric" placeholder="JJ/MM/AAAA ou MM/AAAA" autocomplete="off">
+              </label>
+              <label class="field" for="date-type">Type de date
+                <select id="date-type">
+                  <option value="">Choisir le type…</option>
+                  <option value="DLC">DLC · « À consommer jusqu'au »</option>
+                  <option value="DDM">DDM · « À consommer de préférence avant »</option>
+                  <option value="UNKNOWN">Type non indiqué / illisible</option>
+                </select>
+              </label>
+            </div>
+            <label class="check"><input type="checkbox" id="date-confirm">
+              <span>J'ai vérifié que cette valeur et ce type correspondent à ce qui est imprimé sur l'emballage.</span></label>
+            <button class="btn btn-primary" id="date-btn" type="button" style="margin-top:12px" disabled><svg><use href="#i-calendar"/></svg>Comparer avec la date du jour</button>
+            <p class="small" style="margin:10px 0 0">Une date de production n'est ni une DLC ni une DDM. Les conditions de conservation ne sont pas connues de l'application.</p>
+            <div id="date-result" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px" id="ing-card">
+          <h3 class="card-title"><span class="ic"><svg><use href="#i-leaf-green"/></svg></span>Ingrédients lus</h3>
+          <div id="ing-warn"></div>
+          <div class="ing-summary" id="ing-summary"></div>
+          <div id="ing-groups"></div>
+          <p class="attrib" id="ing-attrib" style="margin-top:12px"></p>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h3 class="card-title"><span class="ic"><svg><use href="#i-flask"/></svg></span>Additifs reconnus</h3>
+          <div class="legend">
+            <span><i style="background:#3fa673"></i>Reconnu dans le texte</span>
+            <span><i style="background:#e0a020"></i>Contexte de négation (« sans … »)</span>
+            <span><i style="background:#5b3d99"></i>Présence ambiguë</span>
+            <span><i style="background:#1d5a80"></i>Code hors base de référence</span>
+          </div>
+          <div class="additives" id="additives"></div>
+          <div id="not-found"></div>
+        </div>
+
+        <p class="disclaimer" id="disclaimer"></p>
+        <div class="alert alert-info" style="margin-top:14px">
+          <span class="ai"><svg><use href="#i-chart"/></svg></span>
+          <div><h3>Et les valeurs nutritionnelles ?</h3>
+            <p>La liste d'ingrédients ne donne pas les quantités. Photographiez aussi le tableau nutritionnel pour lire sucres, protéines, sel et matières grasses.</p>
+            <div class="alert-actions"><button class="btn btn-primary" type="button" data-action="nutrition"><svg><use href="#i-chart"/></svg>Analyser le tableau nutritionnel</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ ANALYSE NUTRITIONNELLE ═════════════════════════════════════════ -->
+  <section class="section" id="nutrition">
+    <div class="wrap">
+      <div class="section-head">
+        <div><h2>Analyse nutritionnelle</h2>
+          <p>Photographiez le tableau des valeurs nutritionnelles. Seules les valeurs réellement lues sont affichées.</p></div>
+      </div>
+
+      <div class="nut-top">
+        <div class="card" id="nut-card">
+          <div class="dropzone nut-drop" id="nut-pick">
+            <span class="dz-icon"><svg><use href="#i-chart"/></svg></span>
+            <div><strong>Photo du tableau nutritionnel</strong>
+              <div class="hint">Le tableau « Valeurs nutritionnelles moyennes », en entier, à plat et net</div></div>
+            <div class="dz-buttons">
+              <button class="btn btn-primary" type="button" id="nut-import"><svg><use href="#i-upload"/></svg>Importer le tableau</button>
+              <button class="btn" type="button" id="nut-camera"><svg><use href="#i-camera"/></svg>Photographier</button>
+              <button class="btn btn-ghost" type="button" id="nut-manual-open"><svg><use href="#i-text"/></svg>Saisir les valeurs</button>
+            </div>
+          </div>
+
+          <div class="preview" id="nut-preview" hidden>
+            <div class="preview-frame">
+              <img id="nut-img" alt="Aperçu du tableau nutritionnel">
+              <div class="scanline" aria-hidden="true"></div>
+            </div>
+            <div>
+              <ul class="meta" id="nut-meta"></ul>
+              <div class="side-actions">
+                <button class="btn btn-primary btn-lg" id="nut-analyze" type="button"><svg><use href="#i-search"/></svg><span>Lire les valeurs</span></button>
+                <button class="btn" type="button" id="nut-change"><svg><use href="#i-upload"/></svg>Changer de photo</button>
+                <button class="btn btn-ghost" type="button" id="nut-clear"><svg><use href="#i-x"/></svg>Retirer la photo</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="nut-manual" hidden>
+            <label class="field" for="nut-manual-text">Texte du tableau nutritionnel
+              <textarea id="nut-manual-text" placeholder="Pour 100 g&#10;Matières grasses 3,2 g&#10;dont sucres 27,5 g&#10;Protéines 6,8 g&#10;Sel 0,45 g"></textarea>
+            </label>
+            <div class="dz-buttons" style="justify-content:flex-start;margin-top:12px">
+              <button class="btn btn-primary" id="nut-manual-btn" type="button"><svg><use href="#i-search"/></svg>Analyser ce texte</button>
+              <button class="btn btn-ghost" id="nut-manual-cancel" type="button">Annuler</button>
+            </div>
+          </div>
+
+          <div class="loading-box" id="nut-loading" hidden role="status" aria-live="polite">
+            <p><strong>Lecture du tableau en cours…</strong>
+              <span>La lecture ligne par ligne prend souvent 10 à 30 secondes sur processeur.</span></p>
+            <div class="bar" aria-hidden="true"></div>
+            <div class="loading-row"><span id="nut-elapsed">0 s écoulée</span>
+              <button class="btn btn-ghost" id="nut-cancel" type="button">Annuler</button></div>
+          </div>
+          <div id="nut-error"></div>
+        </div>
+
+        <aside class="nut-doc">
+          <div class="bubble" id="nut-bubble" aria-live="polite"><div class="bubble-text" id="nut-bubble-text"></div></div>
+          <div class="doc-stage doc-stage-mini"><div class="doctor" id="nut-doctor" data-state="welcome"></div></div>
+        </aside>
+      </div>
+
+      <div id="nut-results" class="results" hidden>
+        <div id="nut-alert"></div>
+        <div class="nut-layout">
+          <div class="card ring-card">
+            <h3 class="card-title"><span class="ic"><svg><use href="#i-chart"/></svg></span>Graphique</h3>
+            <div id="nut-ring"></div>
+          </div>
+          <div>
+            <p class="nut-basis" id="nut-basis"></p>
+            <div class="nut-grid" id="nut-grid"></div>
+            <p class="small" id="nut-energy" style="margin:12px 2px 0"></p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h3 class="card-title"><span class="ic"><svg><use href="#i-book"/></svg></span>Points à surveiller, nutriment par nutriment</h3>
+          <p class="small" style="margin-top:-6px">Repères officiels appliqués à chaque valeur lue séparément. Il n'y a pas de note globale : un produit ne se résume pas à un chiffre.</p>
+          <div id="nut-refs" class="nut-refs"></div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h3 class="card-title"><span class="ic"><svg><use href="#i-text"/></svg></span>Texte lu dans le tableau</h3>
+          <div class="ocr-text" id="nut-ocr"></div>
+          <p class="small" id="nut-method" style="margin:8px 0 0"></p>
+          <details class="correct" id="nut-correct">
+            <summary>Corriger le texte et relancer la lecture</summary>
+            <p class="small">Recopiez ou corrigez les lignes du tableau depuis l'emballage. La lecture portera alors sur votre texte.</p>
+            <textarea id="nut-fix-text" aria-label="Texte corrigé du tableau nutritionnel"></textarea>
+            <button class="btn btn-primary" id="nut-fix-btn" type="button" style="margin-top:10px"><svg><use href="#i-search"/></svg>Relire le texte corrigé</button>
+          </details>
+        </div>
+        <p class="disclaimer" id="nut-disclaimer"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ LIMITES ═══════════════════════════════════════════════════════ -->
+  <section class="section" id="limites">
+    <div class="wrap">
+      <div class="section-head"><div><h2>Ce que l'application peut et ne peut pas dire</h2></div></div>
+      <div class="limits">
+        <div class="limit"><h3><svg><use href="#i-eye"/></svg>Lecture imparfaite</h3><p>Sur fond coloré, emballage courbe ou photo floue, des mots peuvent être mal lus ou manqués. Vérifiez toujours l'étiquette originale.</p></div>
+        <div class="limit"><h3><svg><use href="#i-flask"/></svg>Pas de quantités</h3><p>La présence d'un additif ne dit rien de la quantité consommée. L'absence de résultat ne prouve pas l'absence d'additifs.</p></div>
+        <div class="limit"><h3><svg><use href="#i-shield"/></svg>Pas d'avis médical</h3><p>L'application ne classe jamais un produit comme sûr ou dangereux. Pour une allergie ou un régime, référez-vous à un professionnel de santé.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span>Étiquette Claire · Projet d'innovation ENSA Al-Hoceima 2025–2026</span>
+    <span>Données additifs et ingrédients : Open Food Facts contributors, <a href="https://openfoodfacts.org" target="_blank" rel="noopener">openfoodfacts.org</a> (base ODbL 1.0, contenus DbCL 1.0) · <a href="/docs" target="_blank" rel="noopener">Documentation de l'API</a></span>
+  </div>
+</footer>
+
+<!-- Entrées fichier (import, et caméra native en repli sur mobile) -->
+<input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,image/*" hidden>
+<input type="file" id="capture-input" accept="image/*" capture="environment" hidden>
+
+<!-- ═══ MODALE CAMÉRA ═══════════════════════════════════════════════════ -->
+<div class="modal" id="cam-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cam-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="cam-title">Photographier l'étiquette</h2>
+      <button class="icon-btn" type="button" id="cam-close" aria-label="Fermer"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="cam-view">
+      <video id="cam-video" autoplay playsinline muted></video>
+      <div class="cam-guide" id="cam-guide" hidden></div>
+      <div class="cam-msg" id="cam-msg">Demande d'accès à la caméra…</div>
+    </div>
+    <p class="cam-tip">Cadrez la liste d'ingrédients dans le rectangle, à plat, sans reflet. Approchez-vous jusqu'à ce que le texte soit net.</p>
+    <div class="cam-actions">
+      <button class="btn" type="button" id="cam-switch" hidden><svg><use href="#i-refresh"/></svg>Changer de caméra</button>
+      <button class="btn" type="button" id="cam-fallback" hidden><svg><use href="#i-upload"/></svg>Importer une photo à la place</button>
+      <button class="btn btn-primary" type="button" id="cam-snap" disabled><svg><use href="#i-camera"/></svg>Capturer</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="nut-file" accept="image/jpeg,image/png,image/webp,image/*" hidden>
+<canvas id="work-canvas" hidden></canvas>
+<script src="assets/doctor.js"></script>
+<script src="assets/etiquette.js"></script>
+<script src="assets/nutrition.js"></script>
+<style>
+body.ec-home #analyse,body.ec-home #nutrition,body.ec-analysis .hero,body.ec-analysis #nutrition,body.ec-analysis main>.section:not(#analyse){display:none!important}
+.nav a[href="#nutrition"],.nav a[href="/ui/"],.nav a[href="#fonctionnement"],.nav a[href="#limites"]{display:none!important}
+.hero-actions{grid-template-columns:1fr;max-width:360px}
+.ec-analysis-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,250px);gap:24px;align-items:start}
+.ec-analysis-layout #work-card{min-width:0;min-height:360px}
+.ec-analysis-layout .hero-doc{grid-area:auto;min-width:0;width:100%}
+.ec-analysis-layout .hero-doc .doc-stage{width:min(220px,100%)}
+.ec-analysis-layout .hero-doc .bubble{width:100%}
+.ec-analysis-layout .dropzone{min-height:230px}
+.ec-back{margin-bottom:20px}
+@media(max-width:780px){.ec-analysis-layout{grid-template-columns:1fr}.ec-analysis-layout .hero-doc{max-width:240px;margin:auto}}
+</style><script>
+(function(){
+const body=document.body,hero=document.querySelector('.hero-grid'),doc=document.querySelector('.hero-doc'),actions=document.querySelector('.hero-actions'),section=document.getElementById('analyse'),card=document.getElementById('work-card'),heading=section.querySelector('.section-head');
+const wrapper=document.createElement('div');wrapper.className='ec-analysis-layout';card.parentNode.insertBefore(wrapper,card);wrapper.appendChild(card);
+const back=document.createElement('button');back.type='button';back.className='btn ec-back';back.textContent='← Retour à l’accueil';heading.before(back);
+actions.innerHTML='<button class="action-card primary" type="button" id="ec-start"><span class="action-icon"><svg><use href="#i-search"></use></svg></span><span class="action-title">Fais une analyse de ton produit</span></button>';
+const buttons=document.querySelector('#dropzone .dz-buttons');const manual=document.createElement('button');manual.type='button';manual.className='btn';manual.dataset.action='manual';manual.textContent='Saisir les ingrédients à la main';buttons.appendChild(manual);
+heading.innerHTML='<div><h2>Analyse de ton produit</h2><p>Prends une photo de l’étiquette et découvre ses ingrédients.</p><p>Pour lire les quantités de sucre, de protéines ou de sel, une photo du tableau nutritionnel est nécessaire.</p></div>';
+const nutritionLink=document.querySelector('#results [data-action="nutrition"]');if(nutritionLink)nutritionLink.closest('.alert-actions').remove();
+function view(analysis){body.classList.toggle('ec-home',!analysis);body.classList.toggle('ec-analysis',analysis);if(analysis)wrapper.appendChild(doc);else hero.appendChild(doc);window.scrollTo(0,0)}
+document.getElementById('ec-start').addEventListener('click',()=>{view(true);history.replaceState(null,'','#analyse')});
+back.addEventListener('click',()=>{view(false);history.replaceState(null,'',location.pathname)});
+document.querySelectorAll('a[href="#analyse"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();view(true);history.replaceState(null,'','#analyse')}));
+document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();view(false);history.replaceState(null,'',location.pathname)});
+view(location.hash==='#analyse');
+})();
+</script></body>
 </html>

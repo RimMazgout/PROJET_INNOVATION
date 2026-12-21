@@ -95,9 +95,11 @@ app.add_middleware(
 from app.routers.inspection  import router as inspection_router   # noqa: E402
 from app.routers.ingredients import router as ingredients_router  # noqa: E402
 from app.routers.date_check  import router as date_router         # noqa: E402
+from app.routers.nutrition   import router as nutrition_router    # noqa: E402
 app.include_router(inspection_router,  prefix="/api/v1")
 app.include_router(ingredients_router, prefix="/api/v1")
 app.include_router(date_router,        prefix="/api/v1")
+app.include_router(nutrition_router,   prefix="/api/v1")
 
 # ---------------------------------------------------------------------------
 # Health check

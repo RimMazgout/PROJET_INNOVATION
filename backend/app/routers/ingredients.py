@@ -1,4 +1,4 @@
-"""
+﻿"""
 Ingredients router — POST /api/v1/ingredients/analyze
 
 Simplified flow: image → OCR → analysis → result.
@@ -24,6 +24,7 @@ from PIL import Image, UnidentifiedImageError
 from app.config import Settings, get_settings
 from app.services.ocr_service import extract_text_from_image
 from app.services.preservatives_db import find_in_text, build_response_entry
+from app.services.ingredients_db import analyze_list, get_stats as ingredient_stats
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["Ingredients"])
@@ -132,6 +133,7 @@ async def analyze_ingredients(
             "date_context":           ocr_result.date_context,
             "date_needs_confirmation": True,
             "additives":              [],
+            "ingredients":            _ingredients(ocr_result.text, uncertain=True, from_ocr=True),
             "not_found":              (
                 "Lecture incertaine — l'analyse des additifs n'a pas été effectuée. "
                 "Reprenez la photo ou saisissez le texte manuellement ci-dessus."
@@ -202,9 +204,28 @@ async def analyze_ingredients(
         "date_context":  ocr_result.date_context if ocr_result else None,
         "date_needs_confirmation": True,
         "additives":     additives,
+        "ingredients":   _ingredients(analysis_text, uncertain=bool(ocr_result and ocr_result.quality_note and not (text and text.strip())),
+                                 from_ocr=not (text and text.strip())),
         "not_found":     not_found_msg,
         "disclaimer":    _disclaimer(),
     }
+
+
+def _ingredients(text, uncertain: bool, from_ocr: bool = False) -> dict:
+    """Ingrédients ordinaires reconnus (taxonomie OFF). Aucun code E ni avis de santé."""
+    if not text:
+        return {"items": [], "counts": {}, "reading_uncertain": uncertain, "header_found": False}
+    res = analyze_list(text, require_header=from_ocr)
+    res["reading_uncertain"] = uncertain
+    return res
+
+
+@router.get("/ingredients/taxonomy")
+def taxonomy_stats():
+    """Statistiques réelles de la taxonomie d'ingrédients chargée (entrées par langue)."""
+    s = ingredient_stats()
+    return {**s, "licence": "ODbL 1.0 (base) / DbCL 1.0 (contenus)",
+            "attribution": "Open Food Facts contributors — https://openfoodfacts.org"}
 
 
 def _disclaimer() -> str:

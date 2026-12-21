@@ -1,4 +1,4 @@
-"""
+﻿"""
 OCR service for food product label images.
 
 Engines (tried in order, stops at first good result):
@@ -318,7 +318,79 @@ def _has_date_elsewhere(text: str) -> bool:
 # Main entry point
 # ---------------------------------------------------------------------------
 
+def _quality_gate(cleaned: Optional[str], best_ing_score: int) -> tuple[bool, bool, Optional[str]]:
+    """Porte de qualité commune : (ingredient_line_found, uncertain, quality_note)."""
+    # --- Ingredient section detection ---
+    ingredient_line_found = _has_ingredient_section(cleaned or "")
+    useful_chars = sum(c.isalnum() for c in (cleaned or ""))
+
+    # --- Quality gate ---
+    # Score 0: no ingredient words at all → uncertain
+    # Score 1: ingredient header found but no ingredient words → uncertain
+    # Score 2-4: partial read → uncertain=True with specific message
+    # Score 5+: reliable enough to proceed without uncertainty flag
+    if not ingredient_line_found or best_ing_score == 0:
+        uncertain = True
+        quality_note = (
+            "La liste d'ingrédients n'a pas été identifiée dans cette image. "
+            "Des instructions de conservation ou des informations de distribution "
+            "ont peut-être été lues à la place. "
+            "Photographiez uniquement la face de l'étiquette contenant "
+            "la liste d'ingrédients, en face, avec un bon éclairage."
+        )
+    elif useful_chars < 15 or best_ing_score < 2:
+        uncertain = True
+        quality_note = (
+            "Texte insuffisant extrait. L'étiquette est peut-être sur un fond coloré "
+            "ou courbe qui dégrade la lecture. "
+            "Essayez de vous rapprocher et de prendre une nouvelle photo."
+        )
+    elif best_ing_score < 3:
+        # Clearly partial — uncertain, ask for new photo
+        uncertain = True
+        quality_note = (
+            f"Lecture partielle — score ingrédients : {best_ing_score}/3+. "
+            "Certains noms d'additifs ont probablement été déformés par l'OCR "
+            "(fond coloré, reflet, texte courbe). "
+            "L'analyse ci-dessous peut être incomplète. "
+            "Prenez une nouvelle photo avec un meilleur éclairage, "
+            "ou saisissez le texte manuellement."
+        )
+    elif best_ing_score < 6:
+        # Score 3-5: ingredient section detected but partial tokens — flag it
+        # The analysis is returned but the user is warned that it may be incomplete.
+        # uncertain stays False so the analysis runs, but quality_note is set.
+        uncertain = False
+        quality_note = (
+            f"Lecture potentiellement partielle (score : {best_ing_score}/6+). "
+            "Certains ingrédients ou additifs ont pu être omis ou mal lus "
+            "(tokens corrompus sur fond coloré). "
+            "Vérifiez le texte extrait et complétez si nécessaire. "
+            "Cette analyse peut être incomplète — ne la considérez pas comme exhaustive."
+        )
+    else:
+        uncertain = False
+        quality_note = None
+
+    return ingredient_line_found, uncertain, quality_note
+
+
 def extract_text_from_image(pil_image: Image.Image) -> OCRResult:
+    """
+    Lecture d'une étiquette par combinaison de moteurs (voir ocr_engines).
+    Repli sur l'ancienne chaîne EasyOCR → Tesseract si la combinaison échoue.
+    """
+    try:
+        from app.services.ocr_engines import read_label
+        res = read_label(pil_image)
+        if res is not None:
+            return res
+    except Exception as exc:   # le repli doit toujours rester disponible
+        logger.warning("Lecture combinée indisponible, repli EasyOCR/Tesseract : %s", exc)
+    return extract_text_legacy(pil_image)
+
+
+def extract_text_legacy(pil_image: Image.Image) -> OCRResult:
     """
     Extract text from a food label image.
 
@@ -388,57 +460,7 @@ def extract_text_from_image(pil_image: Image.Image) -> OCRResult:
     ]
     cleaned = "\n".join(cleaned_lines).strip() or None
 
-    # --- Ingredient section detection ---
-    ingredient_line_found = _has_ingredient_section(cleaned or "")
-    useful_chars = sum(c.isalnum() for c in (cleaned or ""))
-
-    # --- Quality gate ---
-    # Score 0: no ingredient words at all → uncertain
-    # Score 1: ingredient header found but no ingredient words → uncertain
-    # Score 2-4: partial read → uncertain=True with specific message
-    # Score 5+: reliable enough to proceed without uncertainty flag
-    if not ingredient_line_found or best_ing_score == 0:
-        uncertain = True
-        quality_note = (
-            "La liste d'ingrédients n'a pas été identifiée dans cette image. "
-            "Des instructions de conservation ou des informations de distribution "
-            "ont peut-être été lues à la place. "
-            "Photographiez uniquement la face de l'étiquette contenant "
-            "la liste d'ingrédients, en face, avec un bon éclairage."
-        )
-    elif useful_chars < 15 or best_ing_score < 2:
-        uncertain = True
-        quality_note = (
-            "Texte insuffisant extrait. L'étiquette est peut-être sur un fond coloré "
-            "ou courbe qui dégrade la lecture. "
-            "Essayez de vous rapprocher et de prendre une nouvelle photo."
-        )
-    elif best_ing_score < 3:
-        # Clearly partial — uncertain, ask for new photo
-        uncertain = True
-        quality_note = (
-            f"Lecture partielle — score ingrédients : {best_ing_score}/3+. "
-            "Certains noms d'additifs ont probablement été déformés par l'OCR "
-            "(fond coloré, reflet, texte courbe). "
-            "L'analyse ci-dessous peut être incomplète. "
-            "Prenez une nouvelle photo avec un meilleur éclairage, "
-            "ou saisissez le texte manuellement."
-        )
-    elif best_ing_score < 6:
-        # Score 3-5: ingredient section detected but partial tokens — flag it
-        # The analysis is returned but the user is warned that it may be incomplete.
-        # uncertain stays False so the analysis runs, but quality_note is set.
-        uncertain = False
-        quality_note = (
-            f"Lecture potentiellement partielle (score : {best_ing_score}/6+). "
-            "Certains ingrédients ou additifs ont pu être omis ou mal lus "
-            "(tokens corrompus sur fond coloré). "
-            "Vérifiez le texte extrait et complétez si nécessaire. "
-            "Cette analyse peut être incomplète — ne la considérez pas comme exhaustive."
-        )
-    else:
-        uncertain = False
-        quality_note = None
+    ingredient_line_found, uncertain, quality_note = _quality_gate(cleaned, best_ing_score)
 
     # --- Date detection (raw, no classification) ---
     detected_date, date_context = _detect_date(cleaned or "")
